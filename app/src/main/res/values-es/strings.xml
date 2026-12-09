@@ -71,4 +71,14 @@
     <string name="scanner_placeholder_subtitle">Visor Liquid Glass, linterna, zoom, galería y escaneo continuo en lote llegan en la Fase 2.</string>
     <string name="scanner_action_demo_save">Simular Escaneo Offline</string>
     <string name="scanner_demo_saved">Escaneo demo añadido al historial Room</string>
+
+    <!-- Phase 1 extras -->
+    <string name="clipboard_type_url">Enlace</string>
+    <string name="clipboard_type_phone">Teléfono</string>
+    <string name="clipboard_type_wifi">Wi-Fi</string>
+    <string name="clipboard_type_text">Texto</string>
+    <string name="cd_appearance">Apariencia e idioma</string>
+    <string name="cd_dismiss">Descartar</string>
+    <string name="section_barcode_formats">Formatos 1D</string>
+    <string name="scanner_hint">Apunta la cámara a un QR o código de barras</string>
 </resources>

@@ -71,4 +71,14 @@
     <string name="scanner_placeholder_subtitle">Liquid Glass viewfinder, torch, zoom, photo picker, and batch scan arrive in Phase 2.</string>
     <string name="scanner_action_demo_save">Simulate Offline Scan</string>
     <string name="scanner_demo_saved">Demo scan added to Room history</string>
+
+    <!-- Phase 1 extras -->
+    <string name="clipboard_type_url">Link</string>
+    <string name="clipboard_type_phone">Phone</string>
+    <string name="clipboard_type_wifi">Wi-Fi</string>
+    <string name="clipboard_type_text">Text</string>
+    <string name="cd_appearance">Appearance and language</string>
+    <string name="cd_dismiss">Dismiss</string>
+    <string name="section_barcode_formats">1D Formats</string>
+    <string name="scanner_hint">Point the camera at a QR or barcode</string>
 </resources>
