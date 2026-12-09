@@ -9,26 +9,48 @@ import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
+import androidx.camera.core.FocusMeteringAction
+import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.FlashOff
+import androidx.compose.material.icons.rounded.FlashOn
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.QrCodeScanner
@@ -41,14 +63,26 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
@@ -56,11 +90,16 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.spectra.app.R
+import com.spectra.app.domain.model.CodeItem
 import com.spectra.app.ui.components.LiquidGlassCard
 import com.spectra.app.ui.components.LiquidGlassPill
 import com.spectra.app.ui.theme.SpectraTheme
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
+import kotlinx.coroutines.delay
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import kotlin.math.abs
 
 @Composable
 fun ScannerScreen(
@@ -72,6 +111,8 @@ fun ScannerScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     val uiState by viewModel.uiState.collectAsState()
     val galleryComingMsg = stringResource(R.string.scanner_gallery_coming)
+    val copiedMsg = stringResource(R.string.scanner_copied_notice)
+    val appName = stringResource(R.string.app_name)
 
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
@@ -81,6 +122,20 @@ fun ScannerScreen(
 
     LaunchedEffect(Unit) {
         viewModel.onPermissionStatusChanged(hasCameraPermission(context))
+    }
+
+    LaunchedEffect(Unit) {
+        viewModel.events.collect { event ->
+            when (event) {
+                is ScannerEvent.CodeSaved -> {
+                    if (event.haptic) ScannerFeedback.triggerHaptic(context)
+                    if (event.autoCopy) {
+                        ScannerFeedback.copyToClipboard(context, appName, event.item.rawValue)
+                        Toast.makeText(context, copiedMsg, Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+        }
     }
 
     // Re-check camera permission when returning from App Settings.
@@ -100,34 +155,17 @@ fun ScannerScreen(
 
     Box(modifier = modifier.fillMaxSize()) {
         if (uiState.hasCameraPermission) {
-            CameraPreviewLayer(
+            LiveCameraScannerContent(
                 hazeState = hazeState,
+                uiState = uiState,
+                onCameraCapabilities = viewModel::onCameraCapabilities,
+                onZoomRatioUpdated = viewModel::onZoomRatioUpdated,
+                onToggleTorch = viewModel::toggleTorch,
+                onTorchReset = { viewModel.setTorchEnabled(false) },
+                onBarcodeDetected = viewModel::onBarcodeDetected,
                 onCameraError = viewModel::onCameraError,
+                onPickFromGallery = onPickFromGallery,
             )
-            ScannerTopBar(
-                hazeState = hazeState,
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .fillMaxWidth()
-                    .statusBarsPadding()
-                    .padding(horizontal = 20.dp, vertical = 12.dp),
-            )
-            uiState.cameraError?.let { errorMsg ->
-                LiquidGlassCard(
-                    hazeState = hazeState,
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .padding(horizontal = 24.dp),
-                ) {
-                    Text(
-                        text = errorMsg,
-                        color = SpectraTheme.colors.textPrimary,
-                        style = MaterialTheme.typography.bodyMedium,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(20.dp),
-                    )
-                }
-            }
         } else {
             CameraPermissionOverlay(
                 hazeState = hazeState,
@@ -145,13 +183,28 @@ fun ScannerScreen(
 }
 
 @Composable
-private fun CameraPreviewLayer(
+private fun LiveCameraScannerContent(
     hazeState: HazeState,
+    uiState: ScannerUiState,
+    onCameraCapabilities: (flashAvailable: Boolean, currentZoom: Float, minZoom: Float, maxZoom: Float) -> Unit,
+    onZoomRatioUpdated: (Float) -> Unit,
+    onToggleTorch: () -> Boolean,
+    onTorchReset: () -> Unit,
+    onBarcodeDetected: (String, com.spectra.app.domain.model.CodeFormat) -> Unit,
     onCameraError: (String?) -> Unit,
+    onPickFromGallery: () -> Unit,
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val cameraErrorFallback = stringResource(R.string.scanner_camera_error)
+    val latestOnDetected by rememberUpdatedState(onBarcodeDetected)
+    val currentZoomState by rememberUpdatedState(uiState.zoomRatio)
+    val minZoomState by rememberUpdatedState(uiState.minZoomRatio)
+    val maxZoomState by rememberUpdatedState(uiState.maxZoomRatio)
+
+    var boundCamera by remember { mutableStateOf<Camera?>(null) }
+    var focusTapOffset by remember { mutableStateOf<Offset?>(null) }
+    var focusTapSequence by remember { mutableStateOf(0) }
 
     val previewView = remember {
         PreviewView(context).apply {
@@ -164,6 +217,15 @@ private fun CameraPreviewLayer(
     DisposableEffect(lifecycleOwner, previewView) {
         val providerFuture = ProcessCameraProvider.getInstance(context)
         val mainExecutor = ContextCompat.getMainExecutor(context)
+        val analysisExecutor = Executors.newSingleThreadExecutor()
+        val analyzer = MlKitBarcodeAnalyzer(
+            isPaused = { false },
+            onDetected = { detected ->
+                mainExecutor.execute {
+                    latestOnDetected(detected.rawValue, detected.format)
+                }
+            },
+        )
         var boundProvider: ProcessCameraProvider? = null
         var disposed = false
 
@@ -176,11 +238,25 @@ private fun CameraPreviewLayer(
                     val preview = Preview.Builder().build().also {
                         it.surfaceProvider = previewView.surfaceProvider
                     }
+                    val imageAnalysis = ImageAnalysis.Builder()
+                        .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                        .build()
+                        .also { it.setAnalyzer(analysisExecutor, analyzer) }
+
                     cameraProvider.unbindAll()
-                    cameraProvider.bindToLifecycle(
+                    val camera = cameraProvider.bindToLifecycle(
                         lifecycleOwner,
                         CameraSelector.DEFAULT_BACK_CAMERA,
                         preview,
+                        imageAnalysis,
+                    )
+                    boundCamera = camera
+                    val zoom = camera.cameraInfo.zoomState.value
+                    onCameraCapabilities(
+                        camera.cameraInfo.hasFlashUnit(),
+                        zoom?.zoomRatio ?: 1f,
+                        zoom?.minZoomRatio ?: 1f,
+                        zoom?.maxZoomRatio ?: 4f,
                     )
                     onCameraError(null)
                 }.onFailure { err ->
@@ -192,16 +268,309 @@ private fun CameraPreviewLayer(
 
         onDispose {
             disposed = true
+            boundCamera = null
+            onTorchReset()
             boundProvider?.unbindAll()
+            analyzer.close()
+            analysisExecutor.shutdown()
         }
     }
 
-    AndroidView(
-        factory = { previewView },
+    val applyZoom: (Float) -> Unit = { target ->
+        val clamped = target.coerceIn(minZoomState, maxZoomState)
+        boundCamera?.cameraControl?.setZoomRatio(clamped)
+        onZoomRatioUpdated(clamped)
+    }
+
+    val bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .hazeSource(hazeState),
+            .pointerInput(boundCamera) {
+                detectTransformGestures { _, _, zoomChange, _ ->
+                    if (abs(zoomChange - 1f) > 0.005f) {
+                        applyZoom(currentZoomState * zoomChange)
+                    }
+                }
+            }
+            .pointerInput(boundCamera, previewView) {
+                detectTapGestures { offset ->
+                    focusTapOffset = offset
+                    focusTapSequence += 1
+                    val point = previewView.meteringPointFactory.createPoint(offset.x, offset.y)
+                    val action = FocusMeteringAction.Builder(point, FocusMeteringAction.FLAG_AF or FocusMeteringAction.FLAG_AE)
+                        .setAutoCancelDuration(3, TimeUnit.SECONDS)
+                        .build()
+                    boundCamera?.cameraControl?.startFocusAndMetering(action)
+                }
+            },
+    ) {
+        AndroidView(
+            factory = { previewView },
+            modifier = Modifier
+                .fillMaxSize()
+                .hazeSource(hazeState),
+        )
+
+        // Subtle animated viewfinder laser reticle
+        ScannerLaserReticle(
+            modifier = Modifier
+                .align(Alignment.Center)
+                .padding(horizontal = 44.dp)
+                .fillMaxWidth()
+                .aspectRatio(1f),
+        )
+
+        // Tap-to-focus ring
+        FocusRingOverlay(
+            tapOffset = focusTapOffset,
+            tapKey = focusTapSequence,
+            onFinished = { focusTapOffset = null },
+        )
+
+        ScannerTopBar(
+            hazeState = hazeState,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .fillMaxWidth()
+                .statusBarsPadding()
+                .padding(horizontal = 20.dp, vertical = 12.dp),
+        )
+
+        // Bottom HUD controls suspended above the floating dock
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .padding(start = 20.dp, end = 20.dp, bottom = bottomInset + 104.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            AnimatedVisibility(visible = uiState.latestItem != null, enter = fadeIn(), exit = fadeOut()) {
+                uiState.latestItem?.let { item ->
+                    LatestDetectedPill(hazeState = hazeState, item = item)
+                }
+            }
+
+            // Zoom pills + Torch + Gallery controls
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                ZoomPillsRow(
+                    hazeState = hazeState,
+                    currentZoom = uiState.zoomRatio,
+                    minZoom = uiState.minZoomRatio,
+                    maxZoom = uiState.maxZoomRatio,
+                    onSelectZoom = applyZoom,
+                )
+
+                if (uiState.hasFlashUnit) {
+                    val torchTint = if (uiState.torchEnabled) {
+                        SpectraTheme.colors.accent.copy(alpha = 0.35f)
+                    } else {
+                        SpectraTheme.colors.glassTintStrong
+                    }
+                    LiquidGlassPill(
+                        hazeState = hazeState,
+                        tint = torchTint,
+                        onClick = {
+                            val enabled = onToggleTorch()
+                            boundCamera?.cameraControl?.enableTorch(enabled)
+                        },
+                    ) {
+                        Icon(
+                            imageVector = if (uiState.torchEnabled) Icons.Rounded.FlashOn else Icons.Rounded.FlashOff,
+                            contentDescription = stringResource(R.string.cd_torch_toggle),
+                            tint = if (uiState.torchEnabled) SpectraTheme.colors.accent else SpectraTheme.colors.textPrimary,
+                            modifier = Modifier.padding(12.dp).size(22.dp),
+                        )
+                    }
+                }
+
+                LiquidGlassPill(
+                    hazeState = hazeState,
+                    tint = SpectraTheme.colors.glassTintStrong,
+                    onClick = onPickFromGallery,
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.PhotoLibrary,
+                        contentDescription = stringResource(R.string.cd_gallery_scan),
+                        tint = SpectraTheme.colors.textPrimary,
+                        modifier = Modifier.padding(12.dp).size(22.dp),
+                    )
+                }
+            }
+        }
+
+        uiState.cameraError?.let { errorMsg ->
+            LiquidGlassCard(
+                hazeState = hazeState,
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .padding(horizontal = 24.dp),
+            ) {
+                Text(
+                    text = errorMsg,
+                    color = SpectraTheme.colors.textPrimary,
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(20.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ZoomPillsRow(
+    hazeState: HazeState,
+    currentZoom: Float,
+    minZoom: Float,
+    maxZoom: Float,
+    onSelectZoom: (Float) -> Unit,
+) {
+    val colors = SpectraTheme.colors
+    val steps = buildList {
+        if (minZoom <= 0.6f) add(0.5f to stringResource(R.string.scanner_zoom_05))
+        add(1f to stringResource(R.string.scanner_zoom_1))
+        if (maxZoom >= 1.9f) add(2f to stringResource(R.string.scanner_zoom_2))
+    }
+
+    LiquidGlassPill(hazeState = hazeState, tint = colors.glassTintStrong) {
+        Row(
+            modifier = Modifier.padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            steps.forEach { (ratio, label) ->
+                val selected = abs(currentZoom - ratio) < 0.25f
+                Box(
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(if (selected) colors.accent else Color.Transparent)
+                        .clickable { onSelectZoom(ratio) }
+                        .padding(horizontal = 12.dp, vertical = 7.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = label,
+                        color = if (selected) colors.onAccent else colors.textPrimary,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LatestDetectedPill(hazeState: HazeState, item: CodeItem) {
+    val colors = SpectraTheme.colors
+    LiquidGlassPill(
+        hazeState = hazeState,
+        tint = colors.glassTintStrong,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Icon(Icons.Rounded.QrCodeScanner, contentDescription = null, tint = colors.accent, modifier = Modifier.size(18.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = item.displayTitle,
+                    color = colors.textPrimary,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = item.rawValue,
+                    color = colors.textSecondary,
+                    style = MaterialTheme.typography.labelMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Text(
+                text = item.format.displayName,
+                color = colors.accent,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ScannerLaserReticle(modifier: Modifier = Modifier) {
+    val accent = SpectraTheme.colors.accent
+    val transition = rememberInfiniteTransition(label = "laserReticle")
+    val lineProgress by transition.animateFloat(
+        initialValue = 0.08f,
+        targetValue = 0.92f,
+        animationSpec = infiniteRepeatable(tween(2_200, easing = LinearEasing), RepeatMode.Reverse),
+        label = "laserY",
     )
+
+    Canvas(modifier = modifier) {
+        val arm = size.minDimension * 0.16f
+        val strokePx = 4.dp.toPx()
+        val w = size.width
+        val h = size.height
+
+        fun drawCorner(x: Float, y: Float, dx: Float, dy: Float) {
+            drawLine(accent, Offset(x, y), Offset(x + dx * arm, y), strokePx, StrokeCap.Round)
+            drawLine(accent, Offset(x, y), Offset(x, y + dy * arm), strokePx, StrokeCap.Round)
+        }
+
+        drawCorner(0f, 0f, 1f, 1f)
+        drawCorner(w, 0f, -1f, 1f)
+        drawCorner(0f, h, 1f, -1f)
+        drawCorner(w, h, -1f, -1f)
+
+        val y = h * lineProgress
+        drawRoundRect(
+            brush = Brush.horizontalGradient(listOf(Color.Transparent, accent, Color.Transparent)),
+            topLeft = Offset(w * 0.06f, y),
+            size = Size(w * 0.88f, 3.dp.toPx()),
+            cornerRadius = CornerRadius(2.dp.toPx()),
+        )
+    }
+}
+
+@Composable
+private fun FocusRingOverlay(
+    tapOffset: Offset?,
+    tapKey: Int,
+    onFinished: () -> Unit,
+) {
+    if (tapOffset == null) return
+    val accent = SpectraTheme.colors.accent
+    val scale = remember(tapKey) { Animatable(1.4f) }
+    val alpha = remember(tapKey) { Animatable(1f) }
+
+    LaunchedEffect(tapKey) {
+        scale.animateTo(1f, animationSpec = tween(220))
+        delay(550)
+        alpha.animateTo(0f, animationSpec = tween(250))
+        onFinished()
+    }
+
+    Canvas(modifier = Modifier.fillMaxSize()) {
+        val radius = 32.dp.toPx() * scale.value
+        drawCircle(
+            color = accent.copy(alpha = alpha.value),
+            radius = radius,
+            center = tapOffset,
+            style = Stroke(width = 2.dp.toPx()),
+        )
+    }
 }
 
 @Composable

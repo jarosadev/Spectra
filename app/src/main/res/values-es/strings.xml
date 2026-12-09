@@ -90,4 +90,10 @@
     <string name="scanner_gallery_action">Escanear desde Galería</string>
     <string name="scanner_camera_error">No se pudo iniciar la vista previa de la cámara</string>
     <string name="scanner_gallery_coming">El escaneo desde galería se activa en el siguiente paso</string>
+    <string name="cd_torch_toggle">Alternar linterna</string>
+    <string name="cd_gallery_scan">Escanear desde galería</string>
+    <string name="scanner_copied_notice">Copiado al portapapeles</string>
+    <string name="scanner_zoom_05">0.5×</string>
+    <string name="scanner_zoom_1">1×</string>
+    <string name="scanner_zoom_2">2×</string>
 </resources>

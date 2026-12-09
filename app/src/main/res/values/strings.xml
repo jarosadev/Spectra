@@ -90,4 +90,10 @@
     <string name="scanner_gallery_action">Scan from Gallery</string>
     <string name="scanner_camera_error">Unable to start camera preview</string>
     <string name="scanner_gallery_coming">Gallery scanning activates in the next step</string>
+    <string name="cd_torch_toggle">Toggle flashlight</string>
+    <string name="cd_gallery_scan">Scan from gallery</string>
+    <string name="scanner_copied_notice">Copied to clipboard</string>
+    <string name="scanner_zoom_05">0.5×</string>
+    <string name="scanner_zoom_1">1×</string>
+    <string name="scanner_zoom_2">2×</string>
 </resources>
