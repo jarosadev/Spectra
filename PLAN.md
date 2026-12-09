@@ -5,7 +5,7 @@
 **Spectra** (`com.spectra.app`) es una aplicación nativa para Android dedicada al escaneo y generación de códigos QR y códigos de barras 1D/2D.
 
 - **Diseño Liquid Glass + Bento UX:** Superficies translúcidas con refracción real (`Haze 2.2.0` `haze-glass`), aberración cromática sutil, bordes especulares de `1.dp` y una retícula Bento asimétrica sobre un lienzo Aurora animado.
-- **100% Android Nativo:** Escrita íntegramente en Kotlin con Jetpack Compose, navegación *edge-to-edge* y APIs modernas de Android (SDK 36, minSdk 26).
+- **100% Android Nativo:** Escrita íntegramente en Kotlin con Jetpack Compose, navegación *edge-to-edge* y APIs modernas de Android (compileSdk 37, targetSdk 36, minSdk 26).
 - **100% Offline y Privada:** Sin cuentas, sin telemetría, sin servidores remotos. Todo el reconocimiento (ML Kit offline), la generación (ZXing Core) y el almacenamiento (Room + DataStore) ocurren localmente en el dispositivo.
 - **Bilingüe ES / EN:** Soporte completo en español e inglés con cambio de idioma en caliente mediante `AppCompatDelegate.setApplicationLocales` y `locales_config.xml`.
 
@@ -17,7 +17,7 @@
 | --- | --- | --- |
 | Lenguaje | Kotlin `2.4.21` | Requerido por `haze-glass:2.2.0` y Compose Compiler |
 | UI & Efecto Cristal | Jetpack Compose (BOM `2026.12.00`) + Haze `2.2.0` (`haze`, `haze-glass`, `haze-glass-material3`) | Interfaz declarativa, refracción Liquid Glass y navegación fluida |
-| Build & Codegen | AGP `8.13.2`, Gradle `8.13`, KSP `2.3.15` | Compilación Android nativa y generación de código Room |
+| Build & Codegen | AGP `9.1.0`, Gradle `9.3.1`, KSP `2.3.15` | Compilación Android nativa (built-in Kotlin) y generación de código Room |
 | Base de Datos | Room `2.8.5` | Historial persistente de códigos escaneados y generados |
 | Preferencias | DataStore Preferences `1.3.0` | Tema (Oscuro/Claro/Sistema), acento Aurora, idioma, háptica y opciones |
 | Cámara (Fase 2) | CameraX (`PreviewView.ImplementationMode.COMPATIBLE`) | Visor compatible con `hazeSource` para controles de cristal en vivo |
@@ -33,7 +33,7 @@ Cada subsección produce un entregable compilable y verificable con un commit at
 
 ### Fase 1 — Base, Datos y Diseño Liquid Glass
 - **1.1 Plan & Git:** Inicialización del repositorio, `.gitignore` y este documento maestro `PLAN.md`.
-- **1.2 Gradle & Recursos ES/EN:** Configuración de Gradle `8.13`, catálogo de versiones (`gradle/libs.versions.toml`), módulo `:app`, `AndroidManifest.xml`, `locales_config.xml`, icono adaptativo prismático y cadenas bilingües `values` / `values-es`.
+- **1.2 Gradle & Recursos ES/EN:** Configuración de Gradle `9.3.1`, AGP `9.1.0` (`compileSdk 37`), catálogo de versiones (`gradle/libs.versions.toml`), módulo `:app`, `AndroidManifest.xml`, `locales_config.xml`, icono adaptativo prismático y cadenas bilingües `values` / `values-es`.
 - **1.3 Dominio, Room, DataStore y Tests:** Modelos de dominio (`CodeFormat`, `CodeCategory`, `CodeSource`, `HistoryFilter`, `ThemePreference`, `AuroraAccent`, `CodeItem`, `UserPreferences`), entidad/DAO/base de datos `Room`, repositorio de historial con lógica de filtrado testeable, `DataStore` de preferencias, contenedor DI manual y pruebas unitarias.
 - **1.4 Sistema de Diseño Liquid Glass + Aurora (`Haze 2.2.0`):** Paletas *Obsidian Dark* y *Pearl Frost Light*, 3 temas Aurora (*Emerald*, *Ocean*, *Amethyst*), fondo animado `AuroraBackdrop` con `hazeSource`, componentes reutilizables (`LiquidGlassSurface`, `LiquidGlassCard`, `LiquidGlassPill`) y dock flotante `FloatingLiquidGlassDock`.
 - **1.5 Shell Edge-to-Edge e Inicio Bento:** `MainActivity` (`AppCompatActivity` con `enableEdgeToEdge()`), `SpectraApp` compartiendo el `HazeState` raíz, pantalla `HomeBentoScreen` con píldora de apariencia/idioma en vivo, detector inteligente de portapapeles, retícula Bento asimétrica (2 tarjetas Hero + 6 mosaicos compactos), sección de actividad reciente conectada a Room y pantallas base de Escáner y Guardados.

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Spectra</string>
+    <string name="app_tagline">Estudio QR y Códigos de Barras Liquid Glass Offline</string>
+
+    <!-- Navigation Dock -->
+    <string name="nav_create">Crear</string>
+    <string name="nav_scan">Escanear</string>
+    <string name="nav_saved">Guardados</string>
+
+    <!-- Top Bar & Appearance Sheet -->
+    <string name="appearance_pill_label">Estilo</string>
+    <string name="appearance_sheet_title">Apariencia e Idioma</string>
+    <string name="appearance_theme_section">Tema</string>
+    <string name="appearance_aurora_section">Acento Aurora</string>
+    <string name="appearance_language_section">Idioma</string>
+    <string name="theme_dark">Obsidiana</string>
+    <string name="theme_light">Perla</string>
+    <string name="theme_system">Sistema</string>
+    <string name="aurora_emerald">Esmeralda</string>
+    <string name="aurora_ocean">Océano</string>
+    <string name="aurora_amethyst">Amatista</string>
+    <string name="language_system">Sistema</string>
+    <string name="language_english">English</string>
+    <string name="language_spanish">Español</string>
+    <string name="action_done">Listo</string>
+
+    <!-- Clipboard Smart Pill -->
+    <string name="clipboard_detected_title">Portapapeles listo</string>
+    <string name="clipboard_action_generate">QR en 1 toque</string>
+    <string name="clipboard_saved_notice">Código del portapapeles guardado en historial</string>
+
+    <!-- Mode Toggle & Bento Categories -->
+    <string name="mode_qr">Código QR</string>
+    <string name="mode_barcode">Barras 1D</string>
+    <string name="section_quick_create">Creación Rápida</string>
+    <string name="section_recent_activity">Actividad Reciente</string>
+    <string name="action_view_all">Ver todo</string>
+
+    <string name="category_url">URL / Web</string>
+    <string name="category_url_subtitle">Enlaces, perfiles y deep links</string>
+    <string name="category_wifi">Red Wi-Fi</string>
+    <string name="category_wifi_subtitle">Conexión instantánea sin internet</string>
+    <string name="category_vcard">Contacto vCard</string>
+    <string name="category_event">Evento</string>
+    <string name="category_location">Ubicación</string>
+    <string name="category_phone">Teléfono</string>
+    <string name="category_email_sms">Email / SMS</string>
+    <string name="category_text">Texto / 1D</string>
+    <string name="category_barcode_1d">Código 1D</string>
+    <string name="studio_phase4_notice">El estudio de %1$s se activa en la Fase 4</string>
+
+    <!-- Recent & Saved -->
+    <string name="recent_empty_title">Sin códigos aún</string>
+    <string name="recent_empty_subtitle">Tus códigos escaneados y creados permanecen 100% privados en tu dispositivo.</string>
+    <string name="saved_title">Códigos Guardados</string>
+    <string name="saved_search_placeholder">Buscar título o contenido…</string>
+    <string name="filter_all">Todos</string>
+    <string name="filter_favorites">Favoritos</string>
+    <string name="filter_scanned">Escaneados</string>
+    <string name="filter_generated">Creados</string>
+    <string name="source_scanned">Escaneado</string>
+    <string name="source_generated">Creado</string>
+    <string name="cd_favorite_toggle">Alternar favorito</string>
+    <string name="cd_delete_item">Eliminar elemento</string>
+
+    <!-- Scanner Placeholder -->
+    <string name="scanner_title">Escáner Inteligente</string>
+    <string name="scanner_badge_offline">100% Offline</string>
+    <string name="scanner_placeholder_title">Motor CameraX + ML Kit</string>
+    <string name="scanner_placeholder_subtitle">Visor Liquid Glass, linterna, zoom, galería y escaneo continuo en lote llegan en la Fase 2.</string>
+    <string name="scanner_action_demo_save">Simular Escaneo Offline</string>
+    <string name="scanner_demo_saved">Escaneo demo añadido al historial Room</string>
+</resources>

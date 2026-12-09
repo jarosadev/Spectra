@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Spectra</string>
+    <string name="app_tagline">Offline Liquid Glass QR &amp; Barcode Studio</string>
+
+    <!-- Navigation Dock -->
+    <string name="nav_create">Create</string>
+    <string name="nav_scan">Scan</string>
+    <string name="nav_saved">Saved</string>
+
+    <!-- Top Bar & Appearance Sheet -->
+    <string name="appearance_pill_label">Style</string>
+    <string name="appearance_sheet_title">Appearance &amp; Language</string>
+    <string name="appearance_theme_section">Theme</string>
+    <string name="appearance_aurora_section">Aurora Accent</string>
+    <string name="appearance_language_section">Language</string>
+    <string name="theme_dark">Obsidian</string>
+    <string name="theme_light">Pearl</string>
+    <string name="theme_system">System</string>
+    <string name="aurora_emerald">Emerald</string>
+    <string name="aurora_ocean">Ocean</string>
+    <string name="aurora_amethyst">Amethyst</string>
+    <string name="language_system">System</string>
+    <string name="language_english">English</string>
+    <string name="language_spanish">Español</string>
+    <string name="action_done">Done</string>
+
+    <!-- Clipboard Smart Pill -->
+    <string name="clipboard_detected_title">Clipboard ready</string>
+    <string name="clipboard_action_generate">1-Tap QR</string>
+    <string name="clipboard_saved_notice">Saved clipboard code to history</string>
+
+    <!-- Mode Toggle & Bento Categories -->
+    <string name="mode_qr">QR Code</string>
+    <string name="mode_barcode">1D Barcode</string>
+    <string name="section_quick_create">Quick Create</string>
+    <string name="section_recent_activity">Recent Activity</string>
+    <string name="action_view_all">View all</string>
+
+    <string name="category_url">URL / Web</string>
+    <string name="category_url_subtitle">Links, profiles &amp; deep links</string>
+    <string name="category_wifi">Wi-Fi Network</string>
+    <string name="category_wifi_subtitle">Instant offline network join</string>
+    <string name="category_vcard">vCard</string>
+    <string name="category_event">Event</string>
+    <string name="category_location">Location</string>
+    <string name="category_phone">Phone</string>
+    <string name="category_email_sms">Email / SMS</string>
+    <string name="category_text">Text / 1D</string>
+    <string name="category_barcode_1d">1D Barcode</string>
+    <string name="studio_phase4_notice">%1$s studio opens in Phase 4</string>
+
+    <!-- Recent & Saved -->
+    <string name="recent_empty_title">No codes yet</string>
+    <string name="recent_empty_subtitle">Your scanned and created codes stay 100% private on this device.</string>
+    <string name="saved_title">Saved Codes</string>
+    <string name="saved_search_placeholder">Search title or payload…</string>
+    <string name="filter_all">All</string>
+    <string name="filter_favorites">Favorites</string>
+    <string name="filter_scanned">Scanned</string>
+    <string name="filter_generated">Created</string>
+    <string name="source_scanned">Scanned</string>
+    <string name="source_generated">Created</string>
+    <string name="cd_favorite_toggle">Toggle favorite</string>
+    <string name="cd_delete_item">Delete item</string>
+
+    <!-- Scanner Placeholder -->
+    <string name="scanner_title">Smart Scanner</string>
+    <string name="scanner_badge_offline">100% Offline</string>
+    <string name="scanner_placeholder_title">CameraX + ML Kit Engine</string>
+    <string name="scanner_placeholder_subtitle">Liquid Glass viewfinder, torch, zoom, photo picker, and batch scan arrive in Phase 2.</string>
+    <string name="scanner_action_demo_save">Simulate Offline Scan</string>
+    <string name="scanner_demo_saved">Demo scan added to Room history</string>
+</resources>

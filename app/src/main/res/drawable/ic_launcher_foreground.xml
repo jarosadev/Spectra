@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Prismatic outer diamond / crystal facet -->
+    <path
+        android:pathData="M54,22 L82,54 L54,86 L26,54 Z"
+        android:strokeWidth="2.4"
+        android:strokeColor="#D9FFFFFF">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="82"
+                android:endY="86"
+                android:startX="26"
+                android:startY="22"
+                android:type="linear">
+                <item android:color="#8834D399" android:offset="0.0" />
+                <item android:color="#6638BDF8" android:offset="0.5" />
+                <item android:color="#88A78BFA" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Inner specular facet highlight -->
+    <path
+        android:fillColor="#40FFFFFF"
+        android:pathData="M54,24 L68,54 L54,54 L40,54 Z" />
+
+    <!-- Barcode & prism stripes inside crystal -->
+    <path
+        android:fillColor="#F8FAFC"
+        android:pathData="M41,45h3.5v18h-3.5z" />
+    <path
+        android:fillColor="#F8FAFC"
+        android:pathData="M47,42h2.2v24h-2.2z" />
+    <path
+        android:fillColor="#F8FAFC"
+        android:pathData="M51.8,40h4.4v28h-4.4z" />
+    <path
+        android:fillColor="#F8FAFC"
+        android:pathData="M58.8,42h2.2v24h-2.2z" />
+    <path
+        android:fillColor="#F8FAFC"
+        android:pathData="M63.5,45h3.5v18h-3.5z" />
+</vector>
