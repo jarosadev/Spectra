@@ -32,7 +32,8 @@ import com.spectra.app.ui.history.SavedViewModel
 import com.spectra.app.ui.home.HomeBentoScreen
 import com.spectra.app.ui.home.HomeViewModel
 import com.spectra.app.ui.navigation.SpectraDestination
-import com.spectra.app.ui.scanner.ScannerPlaceholderScreen
+import com.spectra.app.ui.scanner.ScannerScreen
+import com.spectra.app.ui.scanner.ScannerViewModel
 import com.spectra.app.ui.theme.SpectraTheme
 import dev.chrisbanes.haze.rememberHazeState
 
@@ -45,6 +46,11 @@ fun SpectraApp(container: SpectraAppContainer) {
     )
     val savedViewModel: SavedViewModel = viewModel(
         factory = viewModelFactory { initializer { SavedViewModel(container.codeHistoryRepository) } },
+    )
+    val scannerViewModel: ScannerViewModel = viewModel(
+        factory = viewModelFactory {
+            initializer { ScannerViewModel(container.codeHistoryRepository, container.userPreferencesRepository) }
+        },
     )
     val uiState by homeViewModel.uiState.collectAsState()
 
@@ -102,7 +108,7 @@ fun SpectraApp(container: SpectraAppContainer) {
                     )
                 }
                 composable(SpectraDestination.Scan.route) {
-                    ScannerPlaceholderScreen(hazeState = hazeState, onDemoScan = homeViewModel::saveDemoScan)
+                    ScannerScreen(hazeState = hazeState, viewModel = scannerViewModel)
                 }
                 composable(SpectraDestination.Saved.route) {
                     SavedPlaceholderScreen(hazeState = hazeState, viewModel = savedViewModel)

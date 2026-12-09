@@ -81,4 +81,13 @@
     <string name="cd_dismiss">Dismiss</string>
     <string name="section_barcode_formats">1D Formats</string>
     <string name="scanner_hint">Point the camera at a QR or barcode</string>
+
+    <!-- Phase 2: CameraX Scanner -->
+    <string name="scanner_perm_title">Camera Access Needed</string>
+    <string name="scanner_perm_body">Spectra scans QR and barcodes 100% offline on your device. No camera frames ever leave your phone.</string>
+    <string name="scanner_perm_grant">Enable Camera</string>
+    <string name="scanner_perm_settings">Open App Settings</string>
+    <string name="scanner_gallery_action">Scan from Gallery</string>
+    <string name="scanner_camera_error">Unable to start camera preview</string>
+    <string name="scanner_gallery_coming">Gallery scanning activates in the next step</string>
 </resources>

@@ -81,4 +81,13 @@
     <string name="cd_dismiss">Descartar</string>
     <string name="section_barcode_formats">Formatos 1D</string>
     <string name="scanner_hint">Apunta la cámara a un QR o código de barras</string>
+
+    <!-- Phase 2: CameraX Scanner -->
+    <string name="scanner_perm_title">Acceso a la Cámara Necesario</string>
+    <string name="scanner_perm_body">Spectra escanea códigos QR y de barras 100% offline en tu dispositivo. Ninguna imagen sale de tu teléfono.</string>
+    <string name="scanner_perm_grant">Activar Cámara</string>
+    <string name="scanner_perm_settings">Abrir Ajustes</string>
+    <string name="scanner_gallery_action">Escanear desde Galería</string>
+    <string name="scanner_camera_error">No se pudo iniciar la vista previa de la cámara</string>
+    <string name="scanner_gallery_coming">El escaneo desde galería se activa en el siguiente paso</string>
 </resources>
