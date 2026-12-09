@@ -89,7 +89,8 @@
     <string name="scanner_perm_settings">Abrir Ajustes</string>
     <string name="scanner_gallery_action">Escanear desde Galería</string>
     <string name="scanner_camera_error">No se pudo iniciar la vista previa de la cámara</string>
-    <string name="scanner_gallery_coming">El escaneo desde galería se activa en el siguiente paso</string>
+    <string name="scanner_gallery_no_code">No se encontró ningún QR ni código de barras en esta imagen</string>
+    <string name="scanner_gallery_error">No se pudo leer la imagen seleccionada</string>
     <string name="cd_torch_toggle">Alternar linterna</string>
     <string name="cd_gallery_scan">Escanear desde galería</string>
     <string name="scanner_copied_notice">Copiado al portapapeles</string>

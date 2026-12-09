@@ -89,7 +89,8 @@
     <string name="scanner_perm_settings">Open App Settings</string>
     <string name="scanner_gallery_action">Scan from Gallery</string>
     <string name="scanner_camera_error">Unable to start camera preview</string>
-    <string name="scanner_gallery_coming">Gallery scanning activates in the next step</string>
+    <string name="scanner_gallery_no_code">No QR or barcode found in this image</string>
+    <string name="scanner_gallery_error">Could not read the selected image</string>
     <string name="cd_torch_toggle">Toggle flashlight</string>
     <string name="cd_gallery_scan">Scan from gallery</string>
     <string name="scanner_copied_notice">Copied to clipboard</string>

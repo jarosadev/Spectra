@@ -132,6 +132,10 @@ class ScannerViewModel(
         persistDetectedBarcode(rawValue, format)
     }
 
+    fun onGalleryBarcodeDetected(rawValue: String, format: CodeFormat) {
+        persistDetectedBarcode(rawValue, format)
+    }
+
     internal fun persistDetectedBarcode(rawValue: String, format: CodeFormat) {
         val classified = ClipboardClassifier.classify(rawValue)
         val category = classified?.category ?: CodeCategory.TEXT

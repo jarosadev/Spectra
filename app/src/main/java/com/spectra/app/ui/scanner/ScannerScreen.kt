@@ -8,6 +8,7 @@ import android.net.Uri
 import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
@@ -65,6 +66,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -97,6 +99,7 @@ import com.spectra.app.ui.theme.SpectraTheme
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import kotlin.math.abs
@@ -110,7 +113,9 @@ fun ScannerScreen(
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val uiState by viewModel.uiState.collectAsState()
-    val galleryComingMsg = stringResource(R.string.scanner_gallery_coming)
+    val scope = rememberCoroutineScope()
+    val noCodeMsg = stringResource(R.string.scanner_gallery_no_code)
+    val galleryErrorMsg = stringResource(R.string.scanner_gallery_error)
     val copiedMsg = stringResource(R.string.scanner_copied_notice)
     val appName = stringResource(R.string.app_name)
 
@@ -118,6 +123,25 @@ fun ScannerScreen(
         contract = ActivityResultContracts.RequestPermission(),
     ) { granted ->
         viewModel.onPermissionStatusChanged(granted = granted, fromUserRequest = true)
+    }
+
+    val photoPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia(),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            when (val result = GalleryBarcodeDecoder.decode(context, uri)) {
+                is GalleryScanResult.Found -> {
+                    viewModel.onGalleryBarcodeDetected(result.barcode.rawValue, result.barcode.format)
+                }
+                GalleryScanResult.NotFound -> {
+                    Toast.makeText(context, noCodeMsg, Toast.LENGTH_SHORT).show()
+                }
+                is GalleryScanResult.Error -> {
+                    Toast.makeText(context, galleryErrorMsg, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
     }
 
     LaunchedEffect(Unit) {
@@ -150,7 +174,9 @@ fun ScannerScreen(
     }
 
     val onPickFromGallery = {
-        Toast.makeText(context, galleryComingMsg, Toast.LENGTH_SHORT).show()
+        photoPickerLauncher.launch(
+            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+        )
     }
 
     Box(modifier = modifier.fillMaxSize()) {
