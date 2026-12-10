@@ -147,4 +147,7 @@
     <string name="details_password_copied">Wi-Fi password copied</string>
     <string name="details_deleted_notice">Deleted from history</string>
     <string name="details_export_pending">PNG export activates in the next step</string>
+    <string name="action_no_app_error">No app available on this device to handle this action</string>
+    <string name="action_wifi_settings_copied">Password copied — select the network in Wi-Fi Settings</string>
+    <string name="action_wifi_settings_open">Select the network in Wi-Fi Settings</string>
 </resources>

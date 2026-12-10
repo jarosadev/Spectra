@@ -27,6 +27,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.spectra.app.data.actions.NativeActionExecutor
 import com.spectra.app.di.SpectraAppContainer
 import com.spectra.app.domain.model.CodeItem
 import com.spectra.app.ui.components.AuroraBackdrop
@@ -157,9 +158,8 @@ fun SpectraApp(container: SpectraAppContainer) {
                     savedViewModel.toggleFavorite(item)
                     selectedDetailsItem = item.copy(isFavorite = !item.isFavorite)
                 },
-                onPrimaryAction = { item, _ ->
-                    ScannerFeedback.copyToClipboard(context, appName, item.rawValue)
-                    Toast.makeText(context, copiedMsg, Toast.LENGTH_SHORT).show()
+                onPrimaryAction = { _, parsed ->
+                    NativeActionExecutor.execute(context, parsed)
                 },
                 onCopy = { item ->
                     ScannerFeedback.copyToClipboard(context, appName, item.rawValue)

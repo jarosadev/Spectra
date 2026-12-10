@@ -147,4 +147,7 @@
     <string name="details_password_copied">Contraseña Wi-Fi copiada</string>
     <string name="details_deleted_notice">Eliminado del historial</string>
     <string name="details_export_pending">La exportación PNG se activa en el siguiente paso</string>
+    <string name="action_no_app_error">No hay ninguna aplicación en este dispositivo para esta acción</string>
+    <string name="action_wifi_settings_copied">Contraseña copiada — selecciona la red en Ajustes de Wi-Fi</string>
+    <string name="action_wifi_settings_open">Selecciona la red en Ajustes de Wi-Fi</string>
 </resources>
