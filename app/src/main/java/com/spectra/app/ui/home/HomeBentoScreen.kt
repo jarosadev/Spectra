@@ -69,9 +69,13 @@ import com.spectra.app.domain.model.CodeItem
 import com.spectra.app.domain.model.CodeSource
 import com.spectra.app.domain.model.ThemePreference
 import com.spectra.app.ui.components.GlassSegmentedControl
-import com.spectra.app.ui.components.LiquidGlassCard
 import com.spectra.app.ui.components.LiquidGlassPill
 import com.spectra.app.ui.components.LiquidGlassSurface
+import com.spectra.app.ui.components.SpectraCard
+import com.spectra.app.ui.components.SpectraSegmentedControl
+import com.spectra.app.ui.theme.AmethystPalette
+import com.spectra.app.ui.theme.EmeraldPalette
+import com.spectra.app.ui.theme.OceanPalette
 import com.spectra.app.ui.theme.SpectraTheme
 import dev.chrisbanes.haze.HazeState
 
@@ -392,22 +396,25 @@ private fun HeroTile(
     onClick: () -> Unit,
 ) {
     val colors = SpectraTheme.colors
-    LiquidGlassCard(
-        hazeState = hazeState,
-        tint = tint,
-        shape = RoundedCornerShape(30.dp),
+    SpectraCard(
+        shape = RoundedCornerShape(28.dp),
+        containerColor = colors.surfaceCard,
+        borderColor = tint.copy(alpha = 0.55f),
         onClick = onClick,
-        modifier = modifier.height(168.dp),
+        modifier = modifier.height(164.dp),
     ) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(18.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Brush.verticalGradient(listOf(tint.copy(alpha = 0.28f), Color.Transparent)))
+                .padding(18.dp),
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
             Box(
-                modifier = Modifier.size(44.dp).clip(CircleShape).background(colors.accent.copy(alpha = 0.25f)),
+                modifier = Modifier.size(44.dp).clip(CircleShape).background(colors.accent.copy(alpha = 0.22f)),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(category.icon(), contentDescription = null, tint = colors.textPrimary)
+                Icon(category.icon(), contentDescription = null, tint = colors.accent)
             }
             Column {
                 Text(
@@ -437,11 +444,10 @@ private fun CompactTile(
     onClick: () -> Unit,
 ) {
     val colors = SpectraTheme.colors
-    LiquidGlassCard(
-        hazeState = hazeState,
-        shape = RoundedCornerShape(24.dp),
+    SpectraCard(
+        shape = RoundedCornerShape(22.dp),
         onClick = onClick,
-        modifier = modifier.height(104.dp),
+        modifier = modifier.height(102.dp),
     ) {
         Column(
             modifier = Modifier.fillMaxSize().padding(14.dp),
@@ -462,7 +468,7 @@ private fun CompactTile(
 @Composable
 private fun EmptyRecentCard(hazeState: HazeState) {
     val colors = SpectraTheme.colors
-    LiquidGlassCard(hazeState = hazeState, modifier = Modifier.fillMaxWidth()) {
+    SpectraCard(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -487,8 +493,7 @@ private fun EmptyRecentCard(hazeState: HazeState) {
 @Composable
 private fun RecentRow(hazeState: HazeState, item: CodeItem, onClick: () -> Unit) {
     val colors = SpectraTheme.colors
-    LiquidGlassCard(
-        hazeState = hazeState,
+    SpectraCard(
         shape = RoundedCornerShape(22.dp),
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
@@ -587,44 +592,35 @@ private fun AppearanceSheet(
                         style = MaterialTheme.typography.titleLarge,
                     )
                     SheetLabel(R.string.appearance_theme_section)
-                    ScrollableSegments {
-                        GlassSegmentedControl(
-                            hazeState = hazeState,
-                            options = listOf(
-                                ThemePreference.DARK to stringResource(R.string.theme_dark),
-                                ThemePreference.LIGHT to stringResource(R.string.theme_light),
-                                ThemePreference.SYSTEM to stringResource(R.string.theme_system),
-                            ),
-                            selected = preferences.themePreference,
-                            onSelect = onThemeSelected,
-                        )
-                    }
+                    SpectraSegmentedControl(
+                        options = listOf(
+                            Triple(ThemePreference.DARK, stringResource(R.string.theme_dark), null),
+                            Triple(ThemePreference.LIGHT, stringResource(R.string.theme_light), null),
+                            Triple(ThemePreference.SYSTEM, stringResource(R.string.theme_system), null),
+                        ),
+                        selected = preferences.themePreference,
+                        onSelect = onThemeSelected,
+                    )
                     SheetLabel(R.string.appearance_aurora_section)
-                    ScrollableSegments {
-                        GlassSegmentedControl(
-                            hazeState = hazeState,
-                            options = listOf(
-                                AuroraAccent.EMERALD to stringResource(R.string.aurora_emerald),
-                                AuroraAccent.OCEAN to stringResource(R.string.aurora_ocean),
-                                AuroraAccent.AMETHYST to stringResource(R.string.aurora_amethyst),
-                            ),
-                            selected = preferences.auroraAccent,
-                            onSelect = onAccentSelected,
-                        )
-                    }
+                    SpectraSegmentedControl(
+                        options = listOf(
+                            Triple(AuroraAccent.EMERALD, stringResource(R.string.aurora_emerald), EmeraldPalette.accent),
+                            Triple(AuroraAccent.OCEAN, stringResource(R.string.aurora_ocean), OceanPalette.accent),
+                            Triple(AuroraAccent.AMETHYST, stringResource(R.string.aurora_amethyst), AmethystPalette.accent),
+                        ),
+                        selected = preferences.auroraAccent,
+                        onSelect = onAccentSelected,
+                    )
                     SheetLabel(R.string.appearance_language_section)
-                    ScrollableSegments {
-                        GlassSegmentedControl(
-                            hazeState = hazeState,
-                            options = listOf(
-                                "" to stringResource(R.string.language_system),
-                                "en" to stringResource(R.string.language_english),
-                                "es" to stringResource(R.string.language_spanish),
-                            ),
-                            selected = preferences.languageTag,
-                            onSelect = onLanguageSelected,
-                        )
-                    }
+                    SpectraSegmentedControl(
+                        options = listOf(
+                            Triple("", stringResource(R.string.language_system), null),
+                            Triple("en", stringResource(R.string.language_english), null),
+                            Triple("es", stringResource(R.string.language_spanish), null),
+                        ),
+                        selected = preferences.languageTag,
+                        onSelect = onLanguageSelected,
+                    )
                     Box(
                         modifier = Modifier.fillMaxWidth(),
                         contentAlignment = Alignment.CenterEnd,

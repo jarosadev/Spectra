@@ -159,6 +159,43 @@ fun LiquidGlassSurface(
     }
 }
 
+/**
+ * Clean, calm surface card for primary content (Bento tiles, history rows, forms, settings).
+ * Keeps content ultra-legible while reserving Liquid Glass refraction for floating chrome
+ * (dock, top pills, scanner HUD, and overlays).
+ */
+@Composable
+fun SpectraCard(
+    modifier: Modifier = Modifier,
+    shape: RoundedCornerShape = SquircleLarge,
+    containerColor: Color = SpectraTheme.colors.surfaceCard,
+    borderColor: Color = SpectraTheme.colors.surfaceCardBorder,
+    onClick: (() -> Unit)? = null,
+    content: @Composable () -> Unit,
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val clickable = if (onClick != null) {
+        Modifier.clickable(
+            interactionSource = interactionSource,
+            indication = null,
+            role = Role.Button,
+            onClick = onClick,
+        )
+    } else {
+        Modifier
+    }
+    Box(
+        modifier = modifier
+            .pressScale(interactionSource, enabled = onClick != null)
+            .clip(shape)
+            .background(containerColor)
+            .border(BorderStroke(1.dp, borderColor), shape)
+            .then(clickable),
+    ) {
+        content()
+    }
+}
+
 @Composable
 fun LiquidGlassCard(
     hazeState: HazeState,

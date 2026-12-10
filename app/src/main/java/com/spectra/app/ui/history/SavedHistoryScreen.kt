@@ -71,9 +71,9 @@ import com.spectra.app.domain.model.CodeCategory
 import com.spectra.app.domain.model.CodeItem
 import com.spectra.app.domain.model.CodeSource
 import com.spectra.app.domain.model.HistoryFilter
-import com.spectra.app.ui.components.LiquidGlassCard
 import com.spectra.app.ui.components.LiquidGlassPill
 import com.spectra.app.ui.components.LiquidGlassSurface
+import com.spectra.app.ui.components.SpectraCard
 import com.spectra.app.ui.home.icon
 import com.spectra.app.ui.home.labelRes
 import com.spectra.app.ui.theme.SpectraTheme
@@ -338,7 +338,7 @@ fun SavedHistoryScreen(
 
             if (state.items.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
-                    LiquidGlassCard(hazeState = hazeState, modifier = Modifier.fillMaxWidth()) {
+                    SpectraCard(modifier = Modifier.fillMaxWidth()) {
                         Column(
                             modifier = Modifier.fillMaxWidth().padding(24.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
@@ -543,16 +543,11 @@ private fun SavedHistoryRow(
     onFavorite: () -> Unit,
 ) {
     val colors = SpectraTheme.colors
-    val rowTint = if (selected) colors.accent.copy(alpha = 0.24f) else colors.glassTint
-    LiquidGlassCard(
-        hazeState = hazeState,
+    SpectraCard(
         shape = RoundedCornerShape(22.dp),
-        tint = rowTint,
-        modifier = Modifier
-            .fillMaxWidth()
-            .then(
-                if (selected) Modifier.border(1.5.dp, colors.accent, RoundedCornerShape(22.dp)) else Modifier,
-            ),
+        containerColor = if (selected) colors.accent.copy(alpha = 0.16f) else colors.surfaceCard,
+        borderColor = if (selected) colors.accent else colors.surfaceCardBorder,
+        modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
             modifier = Modifier

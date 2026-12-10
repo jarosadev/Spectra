@@ -49,10 +49,13 @@ import androidx.core.os.LocaleListCompat
 import com.spectra.app.R
 import com.spectra.app.domain.model.AuroraAccent
 import com.spectra.app.domain.model.ThemePreference
-import com.spectra.app.ui.components.GlassSegmentedControl
-import com.spectra.app.ui.components.LiquidGlassCard
 import com.spectra.app.ui.components.LiquidGlassPill
+import com.spectra.app.ui.components.SpectraCard
+import com.spectra.app.ui.components.SpectraSegmentedControl
 import com.spectra.app.ui.history.BulkConfirmGlassDialog
+import com.spectra.app.ui.theme.AmethystPalette
+import com.spectra.app.ui.theme.EmeraldPalette
+import com.spectra.app.ui.theme.OceanPalette
 import com.spectra.app.ui.theme.SpectraTheme
 import dev.chrisbanes.haze.HazeState
 
@@ -104,7 +107,7 @@ fun SettingsScreen(
 
             // Appearance & Language Card
             item {
-                LiquidGlassCard(hazeState = hazeState, modifier = Modifier.fillMaxWidth()) {
+                SpectraCard(modifier = Modifier.fillMaxWidth()) {
                     Column(
                         modifier = Modifier.fillMaxWidth().padding(18.dp),
                         verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -117,56 +120,47 @@ fun SettingsScreen(
                         )
 
                         SettingsSubLabel(R.string.appearance_theme_section)
-                        Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
-                            GlassSegmentedControl(
-                                hazeState = hazeState,
-                                options = listOf(
-                                    ThemePreference.DARK to stringResource(R.string.theme_dark),
-                                    ThemePreference.LIGHT to stringResource(R.string.theme_light),
-                                    ThemePreference.SYSTEM to stringResource(R.string.theme_system),
-                                ),
-                                selected = prefs.themePreference,
-                                onSelect = viewModel::setTheme,
-                            )
-                        }
+                        SpectraSegmentedControl(
+                            options = listOf(
+                                Triple(ThemePreference.DARK, stringResource(R.string.theme_dark), null),
+                                Triple(ThemePreference.LIGHT, stringResource(R.string.theme_light), null),
+                                Triple(ThemePreference.SYSTEM, stringResource(R.string.theme_system), null),
+                            ),
+                            selected = prefs.themePreference,
+                            onSelect = viewModel::setTheme,
+                        )
 
                         SettingsSubLabel(R.string.appearance_aurora_section)
-                        Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
-                            GlassSegmentedControl(
-                                hazeState = hazeState,
-                                options = listOf(
-                                    AuroraAccent.EMERALD to stringResource(R.string.aurora_emerald),
-                                    AuroraAccent.OCEAN to stringResource(R.string.aurora_ocean),
-                                    AuroraAccent.AMETHYST to stringResource(R.string.aurora_amethyst),
-                                ),
-                                selected = prefs.auroraAccent,
-                                onSelect = viewModel::setAccent,
-                            )
-                        }
+                        SpectraSegmentedControl(
+                            options = listOf(
+                                Triple(AuroraAccent.EMERALD, stringResource(R.string.aurora_emerald), EmeraldPalette.accent),
+                                Triple(AuroraAccent.OCEAN, stringResource(R.string.aurora_ocean), OceanPalette.accent),
+                                Triple(AuroraAccent.AMETHYST, stringResource(R.string.aurora_amethyst), AmethystPalette.accent),
+                            ),
+                            selected = prefs.auroraAccent,
+                            onSelect = viewModel::setAccent,
+                        )
 
                         SettingsSubLabel(R.string.appearance_language_section)
-                        Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
-                            GlassSegmentedControl(
-                                hazeState = hazeState,
-                                options = listOf(
-                                    "" to stringResource(R.string.language_system),
-                                    "es" to stringResource(R.string.language_spanish),
-                                    "en" to stringResource(R.string.language_english),
-                                ),
-                                selected = prefs.languageTag,
-                                onSelect = { tag ->
-                                    viewModel.setLanguageTag(tag)
-                                    AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
-                                },
-                            )
-                        }
+                        SpectraSegmentedControl(
+                            options = listOf(
+                                Triple("", stringResource(R.string.language_system), null),
+                                Triple("es", stringResource(R.string.language_spanish), null),
+                                Triple("en", stringResource(R.string.language_english), null),
+                            ),
+                            selected = prefs.languageTag,
+                            onSelect = { tag ->
+                                viewModel.setLanguageTag(tag)
+                                AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
+                            },
+                        )
                     }
                 }
             }
 
             // Scanner Behavior Switches Card
             item {
-                LiquidGlassCard(hazeState = hazeState, modifier = Modifier.fillMaxWidth()) {
+                SpectraCard(modifier = Modifier.fillMaxWidth()) {
                     Column(
                         modifier = Modifier.fillMaxWidth().padding(18.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -201,10 +195,9 @@ fun SettingsScreen(
 
             // 100% Offline & Private Card
             item {
-                LiquidGlassCard(
-                    hazeState = hazeState,
-                    tint = colors.accent.copy(alpha = 0.16f),
+                SpectraCard(
                     modifier = Modifier.fillMaxWidth(),
+                    borderColor = colors.accent.copy(alpha = 0.35f),
                 ) {
                     Column(
                         modifier = Modifier.fillMaxWidth().padding(18.dp),
@@ -310,7 +303,7 @@ private fun SettingsSwitchRow(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
-            .background(colors.glassTint)
+            .background(colors.surfaceCardAlt)
             .clickable { onCheckedChange(!checked) }
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,

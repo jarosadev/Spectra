@@ -66,6 +66,7 @@ import com.spectra.app.domain.generator.ValidationResult
 import com.spectra.app.domain.model.CodeCategory
 import com.spectra.app.ui.components.LiquidGlassCard
 import com.spectra.app.ui.components.LiquidGlassPill
+import com.spectra.app.ui.components.SpectraCard
 import com.spectra.app.ui.home.labelRes
 import com.spectra.app.ui.theme.SpectraTheme
 import dev.chrisbanes.haze.HazeState
@@ -294,7 +295,7 @@ fun QrStudioScreen(
 
         // Adaptive Category Form
         item {
-            LiquidGlassCard(hazeState = hazeState, modifier = Modifier.fillMaxWidth()) {
+            SpectraCard(modifier = Modifier.fillMaxWidth()) {
                 StudioCategoryForm(
                     hazeState = hazeState,
                     state = state,
@@ -306,7 +307,7 @@ fun QrStudioScreen(
 
         // Color Customization + WCAG Contrast Badge
         item {
-            LiquidGlassCard(hazeState = hazeState, modifier = Modifier.fillMaxWidth()) {
+            SpectraCard(modifier = Modifier.fillMaxWidth()) {
                 Column(
                     modifier = Modifier.fillMaxWidth().padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
