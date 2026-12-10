@@ -153,4 +153,41 @@
     <string name="action_no_app_error">No app available on this device to handle this action</string>
     <string name="action_wifi_settings_copied">Password copied — select the network in Wi-Fi Settings</string>
     <string name="action_wifi_settings_open">Select the network in Wi-Fi Settings</string>
+
+    <!-- Phase 4: QR & Barcode Studio -->
+    <string name="studio_title">Code Studio</string>
+    <string name="studio_format_label">Format</string>
+    <string name="studio_category_label">Type</string>
+    <string name="studio_hint_url">https://example.com</string>
+    <string name="studio_hint_ssid">Network name (SSID)</string>
+    <string name="studio_hint_password">Wi-Fi password</string>
+    <string name="studio_hint_hidden_wifi">Hidden network</string>
+    <string name="studio_hint_name">Full name</string>
+    <string name="studio_hint_org">Company / Organization</string>
+    <string name="studio_hint_phone">+1 555 0100</string>
+    <string name="studio_hint_email">name@domain.com</string>
+    <string name="studio_hint_address">Street, City</string>
+    <string name="studio_hint_subject">Subject</string>
+    <string name="studio_hint_message">Message body</string>
+    <string name="studio_hint_latitude">Latitude (e.g. 40.4168)</string>
+    <string name="studio_hint_longitude">Longitude (e.g. -3.7038)</string>
+    <string name="studio_hint_location_label">Place label (optional)</string>
+    <string name="studio_hint_event_title">Event title</string>
+    <string name="studio_hint_event_location">Location (optional)</string>
+    <string name="studio_hint_event_desc">Notes (optional)</string>
+    <string name="studio_hint_text">Enter text or barcode value…</string>
+    <string name="studio_comms_email">Email</string>
+    <string name="studio_comms_sms">SMS</string>
+    <string name="studio_event_start">Start</string>
+    <string name="studio_event_end">End</string>
+    <string name="studio_pick_date">Date</string>
+    <string name="studio_pick_time">Time</string>
+    <string name="studio_val_empty">Enter details to generate live preview</string>
+    <string name="studio_val_non_numeric">Digits 0–9 only for this format</string>
+    <string name="studio_val_invalid_length">Requires %1$s digits</string>
+    <string name="studio_val_bad_checksum">Invalid check digit (%1$d) — expected %2$d</string>
+    <string name="studio_val_ascii_only">Code 128 supports printable ASCII characters only</string>
+    <string name="studio_val_too_long">Payload exceeds maximum length (%1$d)</string>
+    <string name="studio_val_invalid_form">Complete required fields with valid values</string>
+    <string name="studio_val_auto_checksum">Auto-completed GS1 check digit: %1$d</string>
 </resources>
