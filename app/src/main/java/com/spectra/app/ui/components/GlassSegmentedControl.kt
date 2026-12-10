@@ -107,11 +107,11 @@ private fun RowScope.Segment(
 ) {
     val colors = SpectraTheme.colors
     val background by animateColorAsState(
-        if (selected) colors.accent else Color.Transparent,
+        if (selected) colors.primaryButton else Color.Transparent,
         label = "segmentBg",
     )
     val content by animateColorAsState(
-        if (selected) colors.onAccent else colors.textPrimary,
+        if (selected) colors.onPrimaryButton else colors.textSecondary,
         label = "segmentFg",
     )
     val baseModifier = if (fillWidth) Modifier.weight(1f) else Modifier
@@ -134,7 +134,7 @@ private fun RowScope.Segment(
                 modifier = Modifier
                     .size(10.dp)
                     .clip(CircleShape)
-                    .background(if (selected) colors.onAccent.copy(alpha = 0.85f) else leadingDot),
+                    .background(leadingDot),
             )
             Spacer(Modifier.width(6.dp))
         }

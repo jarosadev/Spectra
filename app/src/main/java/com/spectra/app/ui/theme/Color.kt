@@ -25,6 +25,8 @@ data class SpectraColors(
     val textPrimary: Color,
     val textSecondary: Color,
     val onAccent: Color,
+    val primaryButton: Color,
+    val onPrimaryButton: Color,
     val glassTint: Color,
     val glassTintStrong: Color,
     val specularHigh: Color,
@@ -34,33 +36,33 @@ data class SpectraColors(
     val accentGlow: Color,
     val aurora: AuroraPalette,
 ) {
-    /** Specular rim: bright at the top-left edge fading to a faint trailing edge. */
+    /** Crisp subtle glass rim: soft highlight at top-left fading gently around the edge. */
     val specularRimBrush: Brush
         get() = Brush.linearGradient(listOf(specularHigh, specularLow, specularHigh.copy(alpha = specularHigh.alpha * 0.45f)))
 }
 
 val EmeraldPalette = AuroraPalette(
-    accent = Color(0xFF34D399),
-    accentSoft = Color(0xFF6EE7B7),
+    accent = Color(0xFF10B981),
+    accentSoft = Color(0xFF34D399),
     orbPrimary = Color(0xFF10B981),
-    orbSecondary = Color(0xFF22D3EE),
-    orbTertiary = Color(0xFF3B82F6),
+    orbSecondary = Color(0xFF14B8A6),
+    orbTertiary = Color(0xFF0F766E),
 )
 
 val OceanPalette = AuroraPalette(
-    accent = Color(0xFF38BDF8),
-    accentSoft = Color(0xFF7DD3FC),
-    orbPrimary = Color(0xFF0EA5E9),
+    accent = Color(0xFF3B82F6),
+    accentSoft = Color(0xFF60A5FA),
+    orbPrimary = Color(0xFF3B82F6),
     orbSecondary = Color(0xFF6366F1),
-    orbTertiary = Color(0xFF14B8A6),
+    orbTertiary = Color(0xFF1D4ED8),
 )
 
 val AmethystPalette = AuroraPalette(
-    accent = Color(0xFFA78BFA),
-    accentSoft = Color(0xFFC4B5FD),
+    accent = Color(0xFF8B5CF6),
+    accentSoft = Color(0xFFA78BFA),
     orbPrimary = Color(0xFF8B5CF6),
-    orbSecondary = Color(0xFFEC4899),
-    orbTertiary = Color(0xFF6366F1),
+    orbSecondary = Color(0xFFA855F7),
+    orbTertiary = Color(0xFF6D28D9),
 )
 
 fun AuroraAccent.palette(): AuroraPalette = when (this) {
@@ -71,40 +73,44 @@ fun AuroraAccent.palette(): AuroraPalette = when (this) {
 
 fun obsidianDark(aurora: AuroraPalette) = SpectraColors(
     isDark = true,
-    background = Color(0xFF03060B),
-    backgroundAlt = Color(0xFF08101C),
-    surfaceCard = Color(0xE00D1521),
-    surfaceCardAlt = Color(0xFF152030),
-    surfaceCardBorder = Color(0x20FFFFFF),
-    textPrimary = Color(0xFFF8FAFC),
-    textSecondary = Color(0xFFB8C7DA),
-    onAccent = Color(0xFF03140E),
-    glassTint = Color(0x2E071018),
-    glassTintStrong = Color(0x52060D14),
-    specularHigh = Color(0x88FFFFFF),
-    specularLow = Color(0x14FFFFFF),
+    background = Color(0xFF0A0A0D),
+    backgroundAlt = Color(0xFF101015),
+    surfaceCard = Color(0xFF16161C),
+    surfaceCardAlt = Color(0xFF1F1F27),
+    surfaceCardBorder = Color(0x18FFFFFF),
+    textPrimary = Color(0xFFF5F5F7),
+    textSecondary = Color(0xFF9898A6),
+    onAccent = Color(0xFFFFFFFF),
+    primaryButton = Color(0xFFF5F5F7),
+    onPrimaryButton = Color(0xFF0A0A0D),
+    glassTint = Color(0x47121217),
+    glassTintStrong = Color(0x66121217),
+    specularHigh = Color(0x66FFFFFF),
+    specularLow = Color(0x12FFFFFF),
     accent = aurora.accent,
     accentSoft = aurora.accentSoft,
-    accentGlow = aurora.accent.copy(alpha = 0.55f),
+    accentGlow = aurora.accent.copy(alpha = 0.28f),
     aurora = aurora,
 )
 
 fun pearlFrostLight(aurora: AuroraPalette) = SpectraColors(
     isDark = false,
-    background = Color(0xFFEEF3FA),
-    backgroundAlt = Color(0xFFDCE6F4),
-    surfaceCard = Color(0xEBFFFFFF),
-    surfaceCardAlt = Color(0xFFE9EFF8),
-    surfaceCardBorder = Color(0x140F172A),
-    textPrimary = Color(0xFF0B1320),
-    textSecondary = Color(0xFF3E4F66),
-    onAccent = Color(0xFF03140E),
-    glassTint = Color(0x42FFFFFF),
-    glassTintStrong = Color(0x6BFFFFFF),
+    background = Color(0xFFF6F6F8),
+    backgroundAlt = Color(0xFFEEEEF2),
+    surfaceCard = Color(0xFFFFFFFF),
+    surfaceCardAlt = Color(0xFFF0F0F4),
+    surfaceCardBorder = Color(0x12000000),
+    textPrimary = Color(0xFF111114),
+    textSecondary = Color(0xFF666674),
+    onAccent = Color(0xFFFFFFFF),
+    primaryButton = Color(0xFF111114),
+    onPrimaryButton = Color(0xFFFFFFFF),
+    glassTint = Color(0x52FFFFFF),
+    glassTintStrong = Color(0x78FFFFFF),
     specularHigh = Color(0xE6FFFFFF),
-    specularLow = Color(0x38FFFFFF),
+    specularLow = Color(0x28000000),
     accent = aurora.accent,
     accentSoft = aurora.accentSoft,
-    accentGlow = aurora.accent.copy(alpha = 0.45f),
+    accentGlow = aurora.accent.copy(alpha = 0.22f),
     aurora = aurora,
 )

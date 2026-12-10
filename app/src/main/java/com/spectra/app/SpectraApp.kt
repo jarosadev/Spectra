@@ -1,7 +1,7 @@
 package com.spectra.app
 
+import android.graphics.drawable.ColorDrawable
 import android.net.Uri
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,6 +16,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
@@ -40,6 +41,8 @@ import com.spectra.app.domain.parser.PayloadParser
 import com.spectra.app.ui.components.AuroraBackdrop
 import com.spectra.app.ui.components.DockItem
 import com.spectra.app.ui.components.FloatingLiquidGlassDock
+import com.spectra.app.ui.components.SpectraToastBanner
+import com.spectra.app.ui.components.SpectraToastData
 import com.spectra.app.ui.details.CodeDetailsGlassSheet
 import com.spectra.app.ui.history.SavedHistoryScreen
 import com.spectra.app.ui.history.SavedViewModel
@@ -58,6 +61,7 @@ import com.spectra.app.ui.studio.StudioViewModel
 import com.spectra.app.ui.theme.SpectraTheme
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -111,12 +115,25 @@ fun SpectraApp(
         val selectedIndex = SpectraDestination.entries.indexOfFirst { it.route == currentRoute }.coerceAtLeast(0)
 
         val isDark = SpectraTheme.colors.isDark
+        val windowBgColor = SpectraTheme.colors.background
         val view = LocalView.current
         SideEffect {
             val window = (view.context as? android.app.Activity)?.window ?: return@SideEffect
+            window.setBackgroundDrawable(ColorDrawable(windowBgColor.toArgb()))
             val controller = WindowCompat.getInsetsController(window, view)
             controller.isAppearanceLightStatusBars = !isDark
             controller.isAppearanceLightNavigationBars = !isDark
+        }
+
+        var activeToast by remember { mutableStateOf<SpectraToastData?>(null) }
+        LaunchedEffect(activeToast?.id) {
+            if (activeToast != null) {
+                delay(2_400L)
+                activeToast = null
+            }
+        }
+        fun showToast(message: String, isError: Boolean = false) {
+            activeToast = SpectraToastData(message = message, isError = isError)
         }
 
         val dockItems = SpectraDestination.entries.map { DockItem(stringResource(it.labelRes), it.icon) }
@@ -156,10 +173,10 @@ fun SpectraApp(
                     }
                 }
                 GalleryScanResult.NotFound -> {
-                    Toast.makeText(context, noCodeInImageMsg, Toast.LENGTH_SHORT).show()
+                    showToast(noCodeInImageMsg, isError = true)
                 }
                 is GalleryScanResult.Error -> {
-                    Toast.makeText(context, imageReadErrorMsg, Toast.LENGTH_SHORT).show()
+                    showToast(imageReadErrorMsg, isError = true)
                 }
             }
         }
@@ -214,6 +231,7 @@ fun SpectraApp(
                                 navController.navigate("studio") { launchSingleTop = true }
                             },
                             onRecentClick = { item -> selectedDetailsItem = item },
+                            onShowToast = { msg -> showToast(msg) },
                         )
                     }
                     composable("settings") {
@@ -228,6 +246,7 @@ fun SpectraApp(
                             hazeState = hazeState,
                             viewModel = studioViewModel,
                             onBack = { navController.popBackStack() },
+                            onShowToast = { msg, isErr -> showToast(msg, isErr) },
                         )
                     }
                     composable(SpectraDestination.Scan.route) {
@@ -270,7 +289,7 @@ fun SpectraApp(
                 },
                 onCopy = { item ->
                     ScannerFeedback.copyToClipboard(context, appName, item.rawValue)
-                    Toast.makeText(context, copiedMsg, Toast.LENGTH_SHORT).show()
+                    showToast(copiedMsg)
                 },
                 onSharePng = { item ->
                     scope.launch {
@@ -278,11 +297,11 @@ fun SpectraApp(
                             .onSuccess { chooserIntent ->
                                 runCatching { context.startActivity(chooserIntent) }
                                     .onFailure {
-                                        Toast.makeText(context, shareErrorMsg, Toast.LENGTH_SHORT).show()
+                                        showToast(shareErrorMsg, isError = true)
                                     }
                             }
                             .onFailure {
-                                Toast.makeText(context, shareErrorMsg, Toast.LENGTH_SHORT).show()
+                                showToast(shareErrorMsg, isError = true)
                             }
                     }
                 },
@@ -290,18 +309,24 @@ fun SpectraApp(
                     scope.launch {
                         CodeImageExporter.savePngToGallery(context, item)
                             .onSuccess {
-                                Toast.makeText(context, savedGalleryMsg, Toast.LENGTH_SHORT).show()
+                                showToast(savedGalleryMsg)
                             }
                             .onFailure {
-                                Toast.makeText(context, saveErrorMsg, Toast.LENGTH_SHORT).show()
+                                showToast(saveErrorMsg, isError = true)
                             }
                     }
                 },
                 onDelete = { item ->
                     savedViewModel.delete(item)
                     selectedDetailsItem = null
-                    Toast.makeText(context, deletedMsg, Toast.LENGTH_SHORT).show()
+                    showToast(deletedMsg)
                 },
+            )
+
+            SpectraToastBanner(
+                toast = activeToast,
+                hazeState = overlayHazeState,
+                modifier = Modifier.align(Alignment.TopCenter),
             )
         }
     }

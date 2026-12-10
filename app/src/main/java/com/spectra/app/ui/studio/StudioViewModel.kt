@@ -75,12 +75,14 @@ class StudioViewModel(
 
     private val _uiState = MutableStateFlow(recompute(StudioUiState()))
     val uiState: StateFlow<StudioUiState> = _uiState.asStateFlow()
+    private var lastSavedSignature: String? = null
 
     fun configureInitial(
         category: CodeCategory,
         format: CodeFormat = CodeFormat.QR_CODE,
         prefillText: String? = null,
     ) {
+        lastSavedSignature = null
         val base = StudioUiState(
             category = if (format.is2D) category else CodeCategory.TEXT,
             format = format,
@@ -161,9 +163,22 @@ class StudioViewModel(
 
     fun saveToHistory(onSaved: (CodeItem) -> Unit = {}) {
         val item = _uiState.value.previewItem ?: return
+        val signature = "${item.format.name}|${item.category.name}|${item.rawValue}|${item.fgColorArgb}|${item.bgColorArgb}"
         viewModelScope.launch {
             val id = history.saveCode(item.copy(createdAtEpochMillis = System.currentTimeMillis()))
+            lastSavedSignature = signature
             onSaved(item.copy(id = id))
+        }
+    }
+
+    /** Ensures the current code is persisted to Recents/History once when exporting or sharing PNG. */
+    fun ensureSavedToHistory() {
+        val item = _uiState.value.previewItem ?: return
+        val signature = "${item.format.name}|${item.category.name}|${item.rawValue}|${item.fgColorArgb}|${item.bgColorArgb}"
+        if (lastSavedSignature == signature) return
+        lastSavedSignature = signature
+        viewModelScope.launch {
+            history.saveCode(item.copy(createdAtEpochMillis = System.currentTimeMillis()))
         }
     }
 

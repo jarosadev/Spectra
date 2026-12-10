@@ -1,10 +1,15 @@
 package com.spectra.app.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -13,13 +18,19 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -237,8 +248,9 @@ fun LiquidGlassPill(
 data class DockItem(val label: String, val icon: ImageVector)
 
 /**
- * Floating dock suspended above the system navigation bar with an animated glowing accent pill
- * behind the selected item.
+ * Floating dock inspired by minimalist Liquid Glass navigation:
+ * a refractive glass capsule for tabs paired with a detached high-contrast circular
+ * quick-scan action button on the right.
  */
 @Composable
 fun FloatingLiquidGlassDock(
@@ -249,20 +261,70 @@ fun FloatingLiquidGlassDock(
     modifier: Modifier = Modifier,
 ) {
     val colors = SpectraTheme.colors
-    LiquidGlassSurface(
-        hazeState = hazeState,
-        shape = CircleShape,
-        tint = colors.glassTintStrong,
-        modifier = modifier.navigationBarsPadding().padding(horizontal = 24.dp, vertical = 12.dp),
-        contentAlignment = Alignment.Center,
+    // items order: 0 = Create, 1 = Scan, 2 = Saved
+    val scanItem = items.getOrNull(1)
+    val tabIndices = listOf(0, 2).filter { it < items.size }
+
+    Row(
+        modifier = modifier
+            .navigationBarsPadding()
+            .padding(horizontal = 24.dp, vertical = 14.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            modifier = Modifier.padding(6.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            verticalAlignment = Alignment.CenterVertically,
+        LiquidGlassSurface(
+            hazeState = hazeState,
+            shape = CircleShape,
+            tint = colors.glassTintStrong,
+            contentAlignment = Alignment.Center,
         ) {
-            items.forEachIndexed { index, item ->
-                DockEntry(item = item, selected = index == selectedIndex, onClick = { onSelect(index) })
+            Row(
+                modifier = Modifier.padding(5.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                tabIndices.forEach { idx ->
+                    DockEntry(
+                        item = items[idx],
+                        selected = idx == selectedIndex,
+                        onClick = { onSelect(idx) },
+                    )
+                }
+            }
+        }
+
+        if (scanItem != null) {
+            val scanSelected = selectedIndex == 1
+            val interactionSource = remember { MutableInteractionSource() }
+            val bg by animateColorAsState(
+                targetValue = if (scanSelected) colors.accent else colors.primaryButton,
+                label = "scanFabBg",
+            )
+            val fg by animateColorAsState(
+                targetValue = if (scanSelected) colors.onAccent else colors.onPrimaryButton,
+                label = "scanFabFg",
+            )
+            Box(
+                modifier = Modifier
+                    .pressScale(interactionSource, enabled = true)
+                    .size(58.dp)
+                    .shadow(elevation = 10.dp, shape = CircleShape)
+                    .clip(CircleShape)
+                    .background(bg)
+                    .clickable(
+                        interactionSource = interactionSource,
+                        indication = null,
+                        role = Role.Tab,
+                        onClick = { onSelect(1) },
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = scanItem.icon,
+                    contentDescription = scanItem.label,
+                    tint = fg,
+                    modifier = Modifier.size(24.dp),
+                )
             }
         }
     }
@@ -272,41 +334,81 @@ fun FloatingLiquidGlassDock(
 private fun DockEntry(item: DockItem, selected: Boolean, onClick: () -> Unit) {
     val colors = SpectraTheme.colors
     val interactionSource = remember { MutableInteractionSource() }
+    val activeBg = if (colors.isDark) Color.White.copy(alpha = 0.14f) else Color.Black.copy(alpha = 0.08f)
     val pillColor by animateColorAsState(
-        targetValue = if (selected) colors.accent else Color.Transparent,
+        targetValue = if (selected) activeBg else Color.Transparent,
         label = "dockPill",
     )
     val contentColor by animateColorAsState(
-        targetValue = if (selected) colors.onAccent else colors.textSecondary,
+        targetValue = if (selected) colors.textPrimary else colors.textSecondary,
         label = "dockContent",
     )
-    val glowAlpha by animateFloatAsState(if (selected) 1f else 0f, label = "dockGlow")
-    Row(
+    Column(
         modifier = Modifier
             .pressScale(interactionSource, enabled = true)
-            .shadow(
-                elevation = (14f * glowAlpha).dp,
-                shape = CircleShape,
-                ambientColor = colors.accentGlow,
-                spotColor = colors.accentGlow,
-            )
             .clip(CircleShape)
             .background(pillColor)
             .clickable(interactionSource = interactionSource, indication = null, role = Role.Tab, onClick = onClick)
-            .padding(horizontal = if (selected) 18.dp else 14.dp, vertical = 12.dp)
-            .animateContentSize(),
-        verticalAlignment = Alignment.CenterVertically,
+            .padding(horizontal = 22.dp, vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        Icon(imageVector = item.icon, contentDescription = item.label, tint = contentColor)
-        if (selected) {
-            Spacer(Modifier.width(8.dp))
-            Text(
-                text = item.label,
-                color = contentColor,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-            )
+        Icon(imageVector = item.icon, contentDescription = item.label, tint = contentColor, modifier = Modifier.size(20.dp))
+        Text(
+            text = item.label,
+            color = contentColor,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+            maxLines = 1,
+        )
+    }
+}
+
+data class SpectraToastData(
+    val id: Long = System.currentTimeMillis(),
+    val message: String,
+    val isError: Boolean = false,
+)
+
+/** Custom in-app Liquid Glass toast pill replacing harsh native Android Toasts. */
+@Composable
+fun SpectraToastBanner(
+    toast: SpectraToastData?,
+    hazeState: HazeState,
+    modifier: Modifier = Modifier,
+) {
+    val colors = SpectraTheme.colors
+    AnimatedVisibility(
+        visible = toast != null,
+        enter = slideInVertically { -it } + fadeIn(),
+        exit = slideOutVertically { -it } + fadeOut(),
+        modifier = modifier.statusBarsPadding().padding(top = 12.dp, start = 20.dp, end = 20.dp),
+    ) {
+        toast?.let { data ->
+            val iconTint = if (data.isError) Color(0xFFEF4444) else colors.accent
+            LiquidGlassPill(
+                hazeState = hazeState,
+                tint = colors.glassTintStrong,
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 11.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Icon(
+                        imageVector = if (data.isError) Icons.Rounded.ErrorOutline else Icons.Rounded.CheckCircle,
+                        contentDescription = null,
+                        tint = iconTint,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Text(
+                        text = data.message,
+                        color = colors.textPrimary,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Medium,
+                    )
+                }
+            }
         }
     }
 }

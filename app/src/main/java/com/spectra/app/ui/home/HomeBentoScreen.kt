@@ -37,7 +37,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentPaste
-import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.ViewWeek
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -61,6 +61,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.spectra.app.R
 import com.spectra.app.domain.model.AuroraAccent
 import com.spectra.app.domain.model.CodeCategory
@@ -95,6 +96,7 @@ fun HomeBentoScreen(
     onOpenSettings: () -> Unit = {},
     onOpenStudio: (CodeCategory, CodeFormat, String?) -> Unit = { _, _, _ -> },
     onRecentClick: (CodeItem) -> Unit = {},
+    onShowToast: (String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val colors = SpectraTheme.colors
@@ -136,7 +138,7 @@ fun HomeBentoScreen(
                         },
                         onUse = {
                             onUseClipboard()
-                            Toast.makeText(context, savedToast, Toast.LENGTH_SHORT).show()
+                            onShowToast(savedToast)
                         },
                         onDismiss = onDismissClipboard,
                     )
@@ -238,25 +240,34 @@ private fun TopBar(hazeState: HazeState, languageTag: String, onAppearanceClick:
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(
-            text = stringResource(R.string.app_name),
-            style = MaterialTheme.typography.displaySmall.copy(
-                brush = Brush.horizontalGradient(listOf(colors.accent, colors.aurora.orbSecondary)),
-            ),
-            fontWeight = FontWeight.ExtraBold,
-        )
-        val cd = stringResource(R.string.cd_appearance)
-        val label = languageTag.takeIf { it.isNotBlank() }?.uppercase()
-            ?: stringResource(R.string.appearance_pill_label)
+        Row(
+            verticalAlignment = Alignment.Bottom,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.app_name),
+                color = colors.textPrimary,
+                style = MaterialTheme.typography.headlineMedium.copy(
+                    letterSpacing = (-0.8).sp,
+                ),
+                fontWeight = FontWeight.Bold,
+            )
+            Box(
+                modifier = Modifier
+                    .padding(bottom = 6.dp)
+                    .size(6.dp)
+                    .clip(CircleShape)
+                    .background(colors.accent),
+            )
+        }
+        val cd = stringResource(R.string.settings_title)
         LiquidGlassPill(hazeState = hazeState, onClick = onAppearanceClick) {
-            Row(
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Icon(Icons.Rounded.Palette, contentDescription = cd, tint = colors.accent, modifier = Modifier.size(20.dp))
-                Text(label, color = colors.textPrimary, style = MaterialTheme.typography.labelLarge, maxLines = 1)
-            }
+            Icon(
+                imageVector = Icons.Rounded.Settings,
+                contentDescription = cd,
+                tint = colors.textPrimary,
+                modifier = Modifier.padding(11.dp).size(22.dp),
+            )
         }
     }
 }
@@ -397,30 +408,30 @@ private fun HeroTile(
 ) {
     val colors = SpectraTheme.colors
     SpectraCard(
-        shape = RoundedCornerShape(28.dp),
+        shape = RoundedCornerShape(24.dp),
         containerColor = colors.surfaceCard,
-        borderColor = tint.copy(alpha = 0.55f),
+        borderColor = colors.surfaceCardBorder,
         onClick = onClick,
-        modifier = modifier.height(164.dp),
+        modifier = modifier.height(152.dp),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Brush.verticalGradient(listOf(tint.copy(alpha = 0.28f), Color.Transparent)))
                 .padding(18.dp),
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
             Box(
-                modifier = Modifier.size(44.dp).clip(CircleShape).background(colors.accent.copy(alpha = 0.22f)),
+                modifier = Modifier.size(42.dp).clip(CircleShape).background(colors.surfaceCardAlt),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(category.icon(), contentDescription = null, tint = colors.accent)
+                Icon(category.icon(), contentDescription = null, tint = colors.textPrimary, modifier = Modifier.size(21.dp))
             }
             Column {
                 Text(
                     text = stringResource(category.labelRes()),
                     color = colors.textPrimary,
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                 )
                 Spacer(Modifier.height(2.dp))
@@ -445,15 +456,15 @@ private fun CompactTile(
 ) {
     val colors = SpectraTheme.colors
     SpectraCard(
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(20.dp),
         onClick = onClick,
-        modifier = modifier.height(102.dp),
+        modifier = modifier.height(96.dp),
     ) {
         Column(
             modifier = Modifier.fillMaxSize().padding(14.dp),
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            Icon(icon, contentDescription = null, tint = colors.accent, modifier = Modifier.size(26.dp))
+            Icon(icon, contentDescription = null, tint = colors.textPrimary, modifier = Modifier.size(22.dp))
             Text(
                 text = label,
                 color = colors.textPrimary,
