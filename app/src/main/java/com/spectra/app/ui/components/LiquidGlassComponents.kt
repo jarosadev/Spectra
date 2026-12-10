@@ -30,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -39,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import com.spectra.app.ui.theme.SpectraTheme
 import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.glass.GlassOptics
 import dev.chrisbanes.haze.glass.GlassStyle
 import dev.chrisbanes.haze.glass.hazeGlass
 
@@ -78,11 +80,59 @@ fun LiquidGlassSurface(
     content: @Composable () -> Unit,
 ) {
     val colors = SpectraTheme.colors
-    val glassStyle = remember(shape, tint) {
-        GlassStyle.regular.then {
-            tint(tint)
-            shape(shape)
-            chromaticAberrationStrength(0.16f)
+    val isDark = colors.isDark
+    val glassStyle = remember(shape, tint, isDark) {
+        if (isDark) {
+            GlassStyle.clear.then {
+                optics(GlassOptics.clear)
+                tint(tint)
+                shape(shape)
+                whitePoint(-0.20f)
+                contrast(0.10f)
+                chromaMultiplier(1.30f)
+                specularIntensity(0.75f)
+                ambientResponse(0.18f)
+                chromaticAberrationStrength(0.32f)
+                edgeShadow(Color.Black.copy(alpha = 0.30f))
+                edgeOutline(Color.Black.copy(alpha = 0.42f), 0.7.dp, topAndBottomStrength = 0.15f)
+                rimHighlight(0.75f, 1.2.dp, 0.25f)
+            }
+        } else {
+            GlassStyle.clear.then {
+                optics(GlassOptics.clear)
+                tint(tint)
+                shape(shape)
+                whitePoint(0.14f)
+                contrast(0.06f)
+                chromaMultiplier(1.15f)
+                specularIntensity(0.65f)
+                ambientResponse(0.14f)
+                chromaticAberrationStrength(0.28f)
+                edgeShadow(Color.Black.copy(alpha = 0.10f))
+                edgeOutline(Color.Black.copy(alpha = 0.16f), 0.7.dp, topAndBottomStrength = 0.10f)
+                rimHighlight(0.95f, 1.2.dp, 0.25f)
+            }
+        }
+    }
+    val sheenBrush = remember(isDark) {
+        if (isDark) {
+            Brush.linearGradient(
+                listOf(
+                    Color.White.copy(alpha = 0.14f),
+                    Color.White.copy(alpha = 0.02f),
+                    Color.Transparent,
+                    Color.White.copy(alpha = 0.05f),
+                ),
+            )
+        } else {
+            Brush.linearGradient(
+                listOf(
+                    Color.White.copy(alpha = 0.45f),
+                    Color.White.copy(alpha = 0.10f),
+                    Color.Transparent,
+                    Color.White.copy(alpha = 0.18f),
+                ),
+            )
         }
     }
     val interactionSource = remember { MutableInteractionSource() }
@@ -100,6 +150,7 @@ fun LiquidGlassSurface(
         modifier = modifier
             .pressScale(interactionSource, enabled = onClick != null)
             .hazeGlass(input = HazeInput.Sources(hazeState), style = glassStyle)
+            .background(sheenBrush, shape)
             .border(BorderStroke(1.dp, colors.specularRimBrush), shape)
             .then(clickable),
         contentAlignment = contentAlignment,

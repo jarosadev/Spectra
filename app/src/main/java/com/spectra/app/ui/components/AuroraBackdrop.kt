@@ -37,19 +37,24 @@ fun AuroraBackdrop(
         animationSpec = infiniteRepeatable(tween(durationMillis = 36_000, easing = LinearEasing), RepeatMode.Restart),
         label = "auroraPhase",
     )
-    val orbAlpha = if (colors.isDark) 0.55f else 0.42f
+    val orbAlpha = if (colors.isDark) 0.72f else 0.48f
+    val ringAlpha = if (colors.isDark) 0.22f else 0.18f
 
     Canvas(modifier = modifier.fillMaxSize().hazeSource(hazeState)) {
         drawRect(Brush.verticalGradient(listOf(colors.background, colors.backgroundAlt, colors.background)))
 
         val w = size.width
         val h = size.height
-        val radius = maxOf(w, h) * 0.62f
+        val radius = minOf(w, h) * 0.68f
 
-        fun orb(color: Color, cx: Float, cy: Float, r: Float) {
+        fun orb(color: Color, cx: Float, cy: Float, r: Float, alpha: Float = orbAlpha) {
             drawCircle(
                 brush = Brush.radialGradient(
-                    colors = listOf(color.copy(alpha = orbAlpha), color.copy(alpha = 0f)),
+                    colors = listOf(
+                        color.copy(alpha = alpha),
+                        color.copy(alpha = alpha * 0.38f),
+                        color.copy(alpha = 0f),
+                    ),
                     center = Offset(cx, cy),
                     radius = r,
                 ),
@@ -58,23 +63,61 @@ fun AuroraBackdrop(
             )
         }
 
+        // Sculpted high-contrast luminous aurora orbs so Liquid Glass refraction is visibly crisp
         orb(
             colors.aurora.orbPrimary,
-            w * (0.25f + 0.18f * sin(phase)),
-            h * (0.22f + 0.10f * cos(phase * 1f)),
-            radius,
+            w * (0.18f + 0.16f * sin(phase)),
+            h * (0.16f + 0.08f * cos(phase)),
+            radius * 0.95f,
         )
         orb(
             colors.aurora.orbSecondary,
-            w * (0.78f + 0.14f * cos(phase + 1.7f)),
-            h * (0.50f + 0.14f * sin(phase + 1.7f)),
-            radius * 0.9f,
+            w * (0.86f + 0.12f * cos(phase + 1.7f)),
+            h * (0.42f + 0.12f * sin(phase + 1.7f)),
+            radius * 0.82f,
         )
         orb(
             colors.aurora.orbTertiary,
-            w * (0.40f + 0.20f * sin(phase + 3.4f)),
-            h * (0.82f + 0.08f * cos(phase + 3.4f)),
-            radius * 0.85f,
+            w * (0.28f + 0.18f * sin(phase + 3.4f)),
+            h * (0.78f + 0.08f * cos(phase + 3.4f)),
+            radius * 0.88f,
+        )
+        // Bright prism caustic core behind the mid-screen Bento cards
+        orb(
+            colors.accentSoft,
+            w * (0.62f + 0.14f * cos(phase * 1.3f)),
+            h * (0.26f + 0.09f * sin(phase * 1.3f)),
+            radius * 0.44f,
+            alpha = if (colors.isDark) 0.42f else 0.30f,
+        )
+
+        // Subtle luminous prism arcs to accentuate optical edge bending through glass rims
+        val arcStroke = androidx.compose.ui.graphics.drawscope.Stroke(width = w * 0.008f)
+        drawCircle(
+            brush = Brush.sweepGradient(
+                listOf(
+                    Color.Transparent,
+                    colors.aurora.orbPrimary.copy(alpha = ringAlpha),
+                    colors.aurora.orbSecondary.copy(alpha = ringAlpha * 1.2f),
+                    Color.Transparent,
+                ),
+            ),
+            radius = w * 0.52f,
+            center = Offset(w * 0.78f, h * 0.32f),
+            style = arcStroke,
+        )
+        drawCircle(
+            brush = Brush.sweepGradient(
+                listOf(
+                    Color.Transparent,
+                    colors.aurora.orbTertiary.copy(alpha = ringAlpha),
+                    colors.accent.copy(alpha = ringAlpha),
+                    Color.Transparent,
+                ),
+            ),
+            radius = w * 0.46f,
+            center = Offset(w * 0.22f, h * 0.72f),
+            style = arcStroke,
         )
     }
 }

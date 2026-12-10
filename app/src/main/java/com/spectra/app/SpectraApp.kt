@@ -56,6 +56,7 @@ import com.spectra.app.ui.settings.SettingsViewModel
 import com.spectra.app.ui.studio.QrStudioScreen
 import com.spectra.app.ui.studio.StudioViewModel
 import com.spectra.app.ui.theme.SpectraTheme
+import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -103,6 +104,7 @@ fun SpectraApp(
     ) {
         val context = LocalContext.current
         val hazeState = rememberHazeState()
+        val overlayHazeState = rememberHazeState()
         val navController = rememberNavController()
         val backStack by navController.currentBackStackEntryAsState()
         val currentRoute = backStack?.destination?.route ?: SpectraDestination.Create.route
@@ -184,68 +186,70 @@ fun SpectraApp(
         }
 
         Box(modifier = Modifier.fillMaxSize()) {
-            AuroraBackdrop(hazeState = hazeState)
+            Box(modifier = Modifier.fillMaxSize().hazeSource(overlayHazeState)) {
+                AuroraBackdrop(hazeState = hazeState)
 
-            NavHost(
-                navController = navController,
-                startDestination = SpectraDestination.Create.route,
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                composable(SpectraDestination.Create.route) {
-                    HomeBentoScreen(
-                        hazeState = hazeState,
-                        uiState = uiState,
-                        onClipboardEvaluated = homeViewModel::onClipboardEvaluated,
-                        onUseClipboard = homeViewModel::saveClipboardAsCode,
-                        onDismissClipboard = homeViewModel::dismissClipboard,
-                        onThemeSelected = homeViewModel::setTheme,
-                        onAccentSelected = homeViewModel::setAccent,
-                        onLanguageSelected = { tag ->
-                            homeViewModel.setLanguage(tag)
-                            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
-                        },
-                        onViewAll = { navigateTo(SpectraDestination.Saved) },
-                        onOpenSettings = { navController.navigate("settings") { launchSingleTop = true } },
-                        onOpenStudio = { category, format, prefill ->
-                            studioViewModel.configureInitial(category, format, prefill)
-                            navController.navigate("studio") { launchSingleTop = true }
-                        },
-                        onRecentClick = { item -> selectedDetailsItem = item },
-                    )
-                }
-                composable("settings") {
-                    SettingsScreen(
-                        hazeState = hazeState,
-                        viewModel = settingsViewModel,
-                        onBack = { navController.popBackStack() },
-                    )
-                }
-                composable("studio") {
-                    QrStudioScreen(
-                        hazeState = hazeState,
-                        viewModel = studioViewModel,
-                        onBack = { navController.popBackStack() },
-                    )
-                }
-                composable(SpectraDestination.Scan.route) {
-                    ScannerScreen(
-                        hazeState = hazeState,
-                        viewModel = scannerViewModel,
-                        onOpenCodeDetails = { item -> selectedDetailsItem = item },
-                    )
-                }
-                composable(SpectraDestination.Saved.route) {
-                    SavedHistoryScreen(
-                        hazeState = hazeState,
-                        viewModel = savedViewModel,
-                        onItemClick = { item -> selectedDetailsItem = item },
-                    )
+                NavHost(
+                    navController = navController,
+                    startDestination = SpectraDestination.Create.route,
+                    modifier = Modifier.fillMaxSize(),
+                ) {
+                    composable(SpectraDestination.Create.route) {
+                        HomeBentoScreen(
+                            hazeState = hazeState,
+                            uiState = uiState,
+                            onClipboardEvaluated = homeViewModel::onClipboardEvaluated,
+                            onUseClipboard = homeViewModel::saveClipboardAsCode,
+                            onDismissClipboard = homeViewModel::dismissClipboard,
+                            onThemeSelected = homeViewModel::setTheme,
+                            onAccentSelected = homeViewModel::setAccent,
+                            onLanguageSelected = { tag ->
+                                homeViewModel.setLanguage(tag)
+                                AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
+                            },
+                            onViewAll = { navigateTo(SpectraDestination.Saved) },
+                            onOpenSettings = { navController.navigate("settings") { launchSingleTop = true } },
+                            onOpenStudio = { category, format, prefill ->
+                                studioViewModel.configureInitial(category, format, prefill)
+                                navController.navigate("studio") { launchSingleTop = true }
+                            },
+                            onRecentClick = { item -> selectedDetailsItem = item },
+                        )
+                    }
+                    composable("settings") {
+                        SettingsScreen(
+                            hazeState = hazeState,
+                            viewModel = settingsViewModel,
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+                    composable("studio") {
+                        QrStudioScreen(
+                            hazeState = hazeState,
+                            viewModel = studioViewModel,
+                            onBack = { navController.popBackStack() },
+                        )
+                    }
+                    composable(SpectraDestination.Scan.route) {
+                        ScannerScreen(
+                            hazeState = hazeState,
+                            viewModel = scannerViewModel,
+                            onOpenCodeDetails = { item -> selectedDetailsItem = item },
+                        )
+                    }
+                    composable(SpectraDestination.Saved.route) {
+                        SavedHistoryScreen(
+                            hazeState = hazeState,
+                            viewModel = savedViewModel,
+                            onItemClick = { item -> selectedDetailsItem = item },
+                        )
+                    }
                 }
             }
 
             if (SpectraDestination.entries.any { it.route == currentRoute }) {
                 FloatingLiquidGlassDock(
-                    hazeState = hazeState,
+                    hazeState = overlayHazeState,
                     items = dockItems,
                     selectedIndex = selectedIndex,
                     onSelect = { navigateTo(SpectraDestination.entries[it]) },
@@ -255,7 +259,7 @@ fun SpectraApp(
 
             CodeDetailsGlassSheet(
                 item = selectedDetailsItem,
-                hazeState = hazeState,
+                hazeState = overlayHazeState,
                 onDismiss = { selectedDetailsItem = null },
                 onToggleFavorite = { item ->
                     savedViewModel.toggleFavorite(item)
