@@ -86,8 +86,9 @@ import com.spectra.app.domain.generator.ValidationError
 import com.spectra.app.domain.generator.ValidationResult
 import com.spectra.app.domain.model.CodeCategory
 import com.spectra.app.domain.model.CodeFormat
+import com.spectra.app.ui.components.AuroraBackdrop
+import com.spectra.app.ui.components.LiquidGlassBottomSheet
 import com.spectra.app.ui.components.LiquidGlassPill
-import com.spectra.app.ui.components.LiquidGlassSurface
 import com.spectra.app.ui.components.SpectraCard
 import com.spectra.app.ui.home.labelRes
 import com.spectra.app.ui.theme.SpectraTheme
@@ -131,6 +132,7 @@ fun QrStudioScreen(
     val keyboardController = LocalSoftwareKeyboardController.current
     val scope = rememberCoroutineScope()
     val state by viewModel.uiState.collectAsState()
+    val studioBgHaze = rememberHazeState()
     val studioOverlayHaze = rememberHazeState()
 
     var showTypePicker by rememberSaveable { mutableStateOf(false) }
@@ -183,87 +185,92 @@ fun QrStudioScreen(
     }
 
     Box(modifier = modifier.fillMaxSize()) {
-        LazyColumn(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .hazeSource(studioOverlayHaze)
-                .statusBarsPadding()
-                .imePadding(),
-            contentPadding = PaddingValues(
-                start = 20.dp,
-                end = 20.dp,
-                top = 12.dp,
-                bottom = bottomInset + 112.dp,
-            ),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .hazeSource(studioOverlayHaze),
         ) {
-            // Focused Top Bar: Back + Interactive Type/Format Switcher + Color Customizer Icon
-            item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    LiquidGlassPill(hazeState = hazeState, onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = stringResource(R.string.cd_back),
-                            tint = colors.textPrimary,
-                            modifier = Modifier.padding(11.dp).size(20.dp),
-                        )
-                    }
-
-                    LiquidGlassPill(
-                        hazeState = hazeState,
-                        tint = colors.glassTintStrong,
-                        onClick = {
-                            dismissKeyboard()
-                            showTypePicker = true
-                        },
+            AuroraBackdrop(hazeState = studioBgHaze)
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .statusBarsPadding()
+                    .imePadding(),
+                contentPadding = PaddingValues(
+                    start = 20.dp,
+                    end = 20.dp,
+                    top = 12.dp,
+                    bottom = bottomInset + 112.dp,
+                ),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                // Focused Top Bar: Back + Interactive Type/Format Switcher + Color Customizer Icon
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        ) {
-                            Text(
-                                text = activeSelectorLabel,
-                                color = colors.textPrimary,
-                                style = MaterialTheme.typography.titleSmall,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
+                        LiquidGlassPill(hazeState = studioBgHaze, onClick = onBack) {
                             Icon(
-                                imageVector = Icons.Rounded.KeyboardArrowDown,
-                                contentDescription = null,
-                                tint = colors.textSecondary,
-                                modifier = Modifier.size(18.dp),
+                                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                                contentDescription = stringResource(R.string.cd_back),
+                                tint = colors.textPrimary,
+                                modifier = Modifier.padding(11.dp).size(20.dp),
                             )
                         }
-                    }
 
-                    LiquidGlassPill(
-                        hazeState = hazeState,
-                        onClick = {
-                            dismissKeyboard()
-                            showColorSheet = true
-                        },
-                    ) {
-                        Box(
-                            modifier = Modifier.padding(11.dp),
-                            contentAlignment = Alignment.Center,
+                        LiquidGlassPill(
+                            hazeState = studioBgHaze,
+                            tint = colors.glassTintStrong,
+                            onClick = {
+                                dismissKeyboard()
+                                showTypePicker = true
+                            },
                         ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Palette,
-                                contentDescription = stringResource(R.string.studio_colors_section),
-                                tint = if (contrastReport.level != ContrastLevel.OPTIMAL) Color(0xFFF59E0B) else colors.textPrimary,
-                                modifier = Modifier.size(20.dp),
-                            )
+                            Row(
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                Text(
+                                    text = activeSelectorLabel,
+                                    color = colors.textPrimary,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                Icon(
+                                    imageVector = Icons.Rounded.KeyboardArrowDown,
+                                    contentDescription = null,
+                                    tint = colors.textSecondary,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
+                        }
+
+                        LiquidGlassPill(
+                            hazeState = studioBgHaze,
+                            onClick = {
+                                dismissKeyboard()
+                                showColorSheet = true
+                            },
+                        ) {
+                            Box(
+                                modifier = Modifier.padding(11.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Palette,
+                                    contentDescription = stringResource(R.string.studio_colors_section),
+                                    tint = if (contrastReport.level != ContrastLevel.OPTIMAL) Color(0xFFF59E0B) else colors.textPrimary,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                            }
                         }
                     }
                 }
-            }
 
             // Clean Live Preview Card
             item {
@@ -343,13 +350,14 @@ fun QrStudioScreen(
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     StudioCategoryForm(
-                        hazeState = hazeState,
+                        hazeState = studioBgHaze,
                         state = state,
                         viewModel = viewModel,
                         modifier = Modifier.padding(16.dp),
                     )
                 }
             }
+        }
         }
 
         // Floating Bottom Action Bar (hidden whenever a modal sheet is open so controls never overlap!)
@@ -533,7 +541,6 @@ fun QrStudioScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun StudioTypePickerSheet(
     visible: Boolean,
@@ -544,30 +551,18 @@ private fun StudioTypePickerSheet(
     onSelectFormat: (CodeFormat) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    if (!visible) return
     val colors = SpectraTheme.colors
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val subtleChipBg = if (colors.isDark) Color.White.copy(alpha = 0.08f) else Color.Black.copy(alpha = 0.05f)
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = if (colors.isDark) Color(0xF516161D) else Color(0xFCFFFFFF),
-        tonalElevation = 0.dp,
-        scrimColor = Color.Black.copy(alpha = if (colors.isDark) 0.34f else 0.14f),
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        dragHandle = {
-            BottomSheetDefaults.DragHandle(
-                color = colors.textSecondary.copy(alpha = 0.26f),
-                width = 36.dp,
-                height = 4.dp,
-            )
-        },
+    LiquidGlassBottomSheet(
+        visible = visible,
+        hazeState = hazeState,
+        onDismiss = onDismiss,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 24.dp),
+                .padding(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 22.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Text(
@@ -586,7 +581,7 @@ private fun StudioTypePickerSheet(
                             modifier = Modifier
                                 .weight(1f)
                                 .clip(RoundedCornerShape(14.dp))
-                                .background(if (selected) colors.primaryButton else colors.surfaceCardAlt)
+                                .background(if (selected) colors.primaryButton else subtleChipBg)
                                 .clickable { onSelectCategory(cat) }
                                 .padding(horizontal = 12.dp, vertical = 10.dp),
                             contentAlignment = Alignment.Center,
@@ -634,7 +629,7 @@ private fun StudioTypePickerSheet(
                         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                         modifier = Modifier
                             .clip(CircleShape)
-                            .background(if (selected) colors.primaryButton else colors.surfaceCardAlt)
+                            .background(if (selected) colors.primaryButton else subtleChipBg)
                             .clickable { onSelectFormat(fmt) }
                             .padding(horizontal = 14.dp, vertical = 8.dp),
                     )
@@ -644,7 +639,6 @@ private fun StudioTypePickerSheet(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun StudioColorSheet(
     visible: Boolean,
@@ -655,30 +649,17 @@ private fun StudioColorSheet(
     onSelectColors: (Int, Int) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    if (!visible) return
     val colors = SpectraTheme.colors
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = if (colors.isDark) Color(0xF516161D) else Color(0xFCFFFFFF),
-        tonalElevation = 0.dp,
-        scrimColor = Color.Black.copy(alpha = if (colors.isDark) 0.34f else 0.14f),
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        dragHandle = {
-            BottomSheetDefaults.DragHandle(
-                color = colors.textSecondary.copy(alpha = 0.26f),
-                width = 36.dp,
-                height = 4.dp,
-            )
-        },
+    LiquidGlassBottomSheet(
+        visible = visible,
+        hazeState = hazeState,
+        onDismiss = onDismiss,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 24.dp),
+                .padding(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 22.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Text(

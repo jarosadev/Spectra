@@ -83,7 +83,7 @@ import com.spectra.app.domain.parser.CommsKind
 import com.spectra.app.domain.parser.ParsedPayload
 import com.spectra.app.domain.parser.PayloadParser
 import com.spectra.app.domain.parser.WifiEncryption
-import com.spectra.app.ui.components.LiquidGlassSurface
+import com.spectra.app.ui.components.LiquidGlassBottomSheet
 import com.spectra.app.ui.home.icon
 import com.spectra.app.ui.home.labelRes
 import com.spectra.app.ui.scanner.ScannerFeedback
@@ -92,7 +92,6 @@ import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CodeDetailsGlassSheet(
     item: CodeItem?,
@@ -105,42 +104,25 @@ fun CodeDetailsGlassSheet(
     onSavePng: (CodeItem) -> Unit,
     onDelete: (CodeItem) -> Unit,
 ) {
-    if (item == null) return
-    val colors = SpectraTheme.colors
-    val focusManager = LocalFocusManager.current
-    val keyboardController = LocalSoftwareKeyboardController.current
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    var cachedItem by remember { mutableStateOf(item) }
+    if (item != null) cachedItem = item
 
-    LaunchedEffect(item.id) {
-        focusManager.clearFocus(force = true)
-        keyboardController?.hide()
-    }
-
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = sheetState,
-        containerColor = if (colors.isDark) Color(0xF516161D) else Color(0xFCFFFFFF),
-        tonalElevation = 0.dp,
-        scrimColor = Color.Black.copy(alpha = if (colors.isDark) 0.34f else 0.14f),
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        dragHandle = {
-            BottomSheetDefaults.DragHandle(
-                color = colors.textSecondary.copy(alpha = 0.26f),
-                width = 36.dp,
-                height = 4.dp,
-            )
-        },
+    LiquidGlassBottomSheet(
+        visible = item != null,
+        hazeState = hazeState,
+        onDismiss = onDismiss,
     ) {
+        val current = item ?: cachedItem ?: return@LiquidGlassBottomSheet
         SheetBody(
-            item = item,
+            item = current,
             hazeState = hazeState,
             onDismiss = onDismiss,
-            onToggleFavorite = { onToggleFavorite(item) },
-            onPrimaryAction = { parsed -> onPrimaryAction(item, parsed) },
-            onCopy = { onCopy(item) },
-            onSharePng = { onSharePng(item) },
-            onSavePng = { onSavePng(item) },
-            onDelete = { onDelete(item) },
+            onToggleFavorite = { onToggleFavorite(current) },
+            onPrimaryAction = { parsed -> onPrimaryAction(current, parsed) },
+            onCopy = { onCopy(current) },
+            onSharePng = { onSharePng(current) },
+            onSavePng = { onSavePng(current) },
+            onDelete = { onDelete(current) },
         )
     }
 }
@@ -177,10 +159,9 @@ private fun SheetBody(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .navigationBarsPadding()
-            .heightIn(max = 640.dp)
+            .heightIn(max = 620.dp)
             .verticalScroll(rememberScrollState())
-            .padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 24.dp),
+            .padding(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 22.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
             // Header: icon + title + favorite + close
