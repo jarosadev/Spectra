@@ -216,4 +216,16 @@
     <string name="history_confirm_clear_title">Clear all history?</string>
     <string name="history_confirm_clear_body">All saved and scanned codes will be permanently removed from this device.</string>
     <string name="action_cancel">Cancel</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_scanner_section">Scanner Behavior</string>
+    <string name="settings_haptic_title">Haptic feedback</string>
+    <string name="settings_haptic_subtitle">Vibrate gently when a code is detected</string>
+    <string name="settings_autocopy_title">Auto-copy payload</string>
+    <string name="settings_autocopy_subtitle">Copy scanned text to clipboard automatically</string>
+    <string name="settings_batch_title">Default to batch mode</string>
+    <string name="settings_batch_subtitle">Start scanner in continuous multi-code capture</string>
+    <string name="settings_privacy_title">100% Offline &amp; Private</string>
+    <string name="settings_privacy_body">Spectra never connects to the internet. All scanning, generation, and history stay exclusively on your device.</string>
+    <string name="settings_saved_count">%1$d codes stored locally</string>
+    <string name="settings_cleared_notice">Local history cleared</string>
 </resources>

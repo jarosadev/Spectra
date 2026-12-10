@@ -88,6 +88,7 @@ fun HomeBentoScreen(
     onAccentSelected: (AuroraAccent) -> Unit,
     onLanguageSelected: (String) -> Unit,
     onViewAll: () -> Unit,
+    onOpenSettings: () -> Unit = {},
     onOpenStudio: (CodeCategory, CodeFormat, String?) -> Unit = { _, _, _ -> },
     onRecentClick: (CodeItem) -> Unit = {},
     modifier: Modifier = Modifier,
@@ -118,7 +119,7 @@ fun HomeBentoScreen(
                 TopBar(
                     hazeState = hazeState,
                     languageTag = uiState.preferences.languageTag,
-                    onAppearanceClick = { showAppearance = true },
+                    onAppearanceClick = onOpenSettings,
                 )
             }
             uiState.clipboard?.let { clip ->

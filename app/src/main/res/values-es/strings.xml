@@ -216,4 +216,16 @@
     <string name="history_confirm_clear_title">¿Vaciar todo el historial?</string>
     <string name="history_confirm_clear_body">Se eliminarán permanentemente todos los códigos guardados y escaneados de este dispositivo.</string>
     <string name="action_cancel">Cancelar</string>
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_scanner_section">Comportamiento del Escáner</string>
+    <string name="settings_haptic_title">Vibración háptica</string>
+    <string name="settings_haptic_subtitle">Vibrar suavemente al detectar un código</string>
+    <string name="settings_autocopy_title">Auto-copiado</string>
+    <string name="settings_autocopy_subtitle">Copiar el contenido escaneado al portapapeles</string>
+    <string name="settings_batch_title">Modo lote por defecto</string>
+    <string name="settings_batch_subtitle">Iniciar el escáner en captura continua</string>
+    <string name="settings_privacy_title">100% Offline y Privado</string>
+    <string name="settings_privacy_body">Spectra nunca se conecta a internet. Todo el escaneo, generación e historial permanece únicamente en tu dispositivo.</string>
+    <string name="settings_saved_count">%1$d códigos guardados localmente</string>
+    <string name="settings_cleared_notice">Historial local vaciado</string>
 </resources>
