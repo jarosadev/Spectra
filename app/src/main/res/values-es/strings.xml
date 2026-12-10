@@ -228,4 +228,10 @@
     <string name="settings_privacy_body">Spectra nunca se conecta a internet. Todo el escaneo, generación e historial permanece únicamente en tu dispositivo.</string>
     <string name="settings_saved_count">%1$d códigos guardados localmente</string>
     <string name="settings_cleared_notice">Historial local vaciado</string>
+
+    <!-- Phase 6: App Shortcuts -->
+    <string name="shortcut_scan_short">Escanear</string>
+    <string name="shortcut_scan_long">Escanear QR o Código de Barras</string>
+    <string name="shortcut_create_short">Crear QR</string>
+    <string name="shortcut_create_long">Abrir Estudio QR y Barras</string>
 </resources>

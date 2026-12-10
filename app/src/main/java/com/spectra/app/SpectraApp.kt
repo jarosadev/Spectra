@@ -32,6 +32,8 @@ import androidx.navigation.compose.rememberNavController
 import com.spectra.app.data.actions.NativeActionExecutor
 import com.spectra.app.data.export.CodeImageExporter
 import com.spectra.app.di.SpectraAppContainer
+import com.spectra.app.domain.model.CodeCategory
+import com.spectra.app.domain.model.CodeFormat
 import com.spectra.app.domain.model.CodeItem
 import com.spectra.app.domain.model.CodeSource
 import com.spectra.app.domain.parser.PayloadParser
@@ -64,6 +66,8 @@ fun SpectraApp(
     container: SpectraAppContainer,
     sharedImageUriFlow: StateFlow<Uri?> = remember { MutableStateFlow(null) },
     onSharedImageConsumed: () -> Unit = {},
+    shortcutFlow: StateFlow<SpectraShortcut?> = remember { MutableStateFlow(null) },
+    onShortcutConsumed: () -> Unit = {},
 ) {
     val homeViewModel: HomeViewModel = viewModel(
         factory = viewModelFactory {
@@ -163,6 +167,19 @@ fun SpectraApp(
                 popUpTo(navController.graph.findStartDestination().id) { saveState = true }
                 launchSingleTop = true
                 restoreState = true
+            }
+        }
+
+        val pendingShortcut by shortcutFlow.collectAsState()
+        LaunchedEffect(pendingShortcut) {
+            val shortcut = pendingShortcut ?: return@LaunchedEffect
+            onShortcutConsumed()
+            when (shortcut) {
+                SpectraShortcut.SCAN_NOW -> navigateTo(SpectraDestination.Scan)
+                SpectraShortcut.CREATE_QR -> {
+                    studioViewModel.configureInitial(CodeCategory.URL, CodeFormat.QR_CODE, null)
+                    navController.navigate("studio") { launchSingleTop = true }
+                }
             }
         }
 

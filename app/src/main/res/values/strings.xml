@@ -228,4 +228,10 @@
     <string name="settings_privacy_body">Spectra never connects to the internet. All scanning, generation, and history stay exclusively on your device.</string>
     <string name="settings_saved_count">%1$d codes stored locally</string>
     <string name="settings_cleared_notice">Local history cleared</string>
+
+    <!-- Phase 6: App Shortcuts -->
+    <string name="shortcut_scan_short">Scan Now</string>
+    <string name="shortcut_scan_long">Scan QR or Barcode</string>
+    <string name="shortcut_create_short">Create QR</string>
+    <string name="shortcut_create_long">Open QR &amp; Barcode Studio</string>
 </resources>
