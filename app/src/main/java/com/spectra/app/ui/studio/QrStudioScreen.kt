@@ -37,13 +37,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.BookmarkAdd
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -333,110 +333,118 @@ fun QrStudioScreen(
             }
         }
 
-        // Floating Bottom Action Bar (Save + Save PNG + Share PNG)
+        // Floating Bottom Action Bar (hidden whenever a modal sheet is open so controls never overlap!)
         val actionsEnabled = previewItem != null
-        Row(
+        val showBottomBar = !showTypePicker && !showColorSheet
+        AnimatedVisibility(
+            visible = showBottomBar,
+            enter = slideInVertically { it } + fadeIn(),
+            exit = slideOutVertically { it } + fadeOut(),
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
-                .imePadding()
-                .padding(horizontal = 20.dp, vertical = 14.dp)
-                .fillMaxWidth()
-                .alpha(if (actionsEnabled) 1f else 0.45f),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically,
+                .imePadding(),
         ) {
-            // Primary floating Save CTA
             Row(
                 modifier = Modifier
-                    .weight(1f)
-                    .height(54.dp)
-                    .shadow(elevation = 10.dp, shape = CircleShape)
-                    .clip(CircleShape)
-                    .background(colors.primaryButton)
-                    .clickable(enabled = actionsEnabled) {
-                        viewModel.saveToHistory {
-                            onShowToast(savedNotice, false)
-                        }
-                    }
-                    .padding(horizontal = 20.dp),
-                horizontalArrangement = Arrangement.Center,
+                    .padding(horizontal = 20.dp, vertical = 14.dp)
+                    .fillMaxWidth()
+                    .alpha(if (actionsEnabled) 1f else 0.45f),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(
-                    imageVector = Icons.Rounded.BookmarkAdd,
-                    contentDescription = null,
-                    tint = colors.onPrimaryButton,
-                    modifier = Modifier.size(20.dp),
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = stringResource(R.string.studio_action_save),
-                    color = colors.onPrimaryButton,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                )
-            }
-
-            // Floating Liquid Glass PNG & Share capsule
-            LiquidGlassSurface(
-                hazeState = studioOverlayHaze,
-                shape = CircleShape,
-                tint = colors.glassTintStrong,
-                contentAlignment = Alignment.Center,
-            ) {
+                // Primary floating Save to Favorites CTA
                 Row(
-                    modifier = Modifier.padding(4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(54.dp)
+                        .shadow(elevation = 10.dp, shape = CircleShape)
+                        .clip(CircleShape)
+                        .background(colors.primaryButton)
+                        .clickable(enabled = actionsEnabled) {
+                            viewModel.saveToHistory {
+                                onShowToast(savedNotice, false)
+                            }
+                        }
+                        .padding(horizontal = 20.dp),
+                    horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(46.dp)
-                            .clip(CircleShape)
-                            .clickable(enabled = actionsEnabled) {
-                                val item = previewItem ?: return@clickable
-                                viewModel.ensureSavedToHistory()
-                                scope.launch {
-                                    CodeImageExporter.savePngToGallery(context, item)
-                                        .onSuccess { onShowToast(savedGalleryNotice, false) }
-                                        .onFailure { onShowToast(saveErrorNotice, true) }
-                                }
-                            },
-                        contentAlignment = Alignment.Center,
+                    Icon(
+                        imageVector = Icons.Rounded.Star,
+                        contentDescription = null,
+                        tint = colors.onPrimaryButton,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.studio_action_save),
+                        color = colors.onPrimaryButton,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                    )
+                }
+
+                // Floating Liquid Glass PNG (auto-saves to history) & Share capsule
+                LiquidGlassSurface(
+                    hazeState = studioOverlayHaze,
+                    shape = CircleShape,
+                    tint = colors.glassTintStrong,
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Row(
+                        modifier = Modifier.padding(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Download,
-                            contentDescription = stringResource(R.string.action_save_png),
-                            tint = colors.textPrimary,
-                            modifier = Modifier.size(21.dp),
-                        )
-                    }
-                    Box(
-                        modifier = Modifier
-                            .size(46.dp)
-                            .clip(CircleShape)
-                            .clickable(enabled = actionsEnabled) {
-                                val item = previewItem ?: return@clickable
-                                viewModel.ensureSavedToHistory()
-                                scope.launch {
-                                    CodeImageExporter.createSharePngIntent(context, item, shareTitle)
-                                        .onSuccess { chooser ->
-                                            runCatching { context.startActivity(chooser) }
-                                                .onFailure { onShowToast(shareErrorNotice, true) }
-                                        }
-                                        .onFailure { onShowToast(shareErrorNotice, true) }
-                                }
-                            },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Share,
-                            contentDescription = stringResource(R.string.action_share_png),
-                            tint = colors.textPrimary,
-                            modifier = Modifier.size(20.dp),
-                        )
+                        Box(
+                            modifier = Modifier
+                                .size(46.dp)
+                                .clip(CircleShape)
+                                .clickable(enabled = actionsEnabled) {
+                                    val item = previewItem ?: return@clickable
+                                    viewModel.ensureSavedToHistory()
+                                    scope.launch {
+                                        CodeImageExporter.savePngToGallery(context, item)
+                                            .onSuccess { onShowToast(savedGalleryNotice, false) }
+                                            .onFailure { onShowToast(saveErrorNotice, true) }
+                                    }
+                                },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Download,
+                                contentDescription = stringResource(R.string.action_save_png),
+                                tint = colors.textPrimary,
+                                modifier = Modifier.size(21.dp),
+                            )
+                        }
+                        Box(
+                            modifier = Modifier
+                                .size(46.dp)
+                                .clip(CircleShape)
+                                .clickable(enabled = actionsEnabled) {
+                                    val item = previewItem ?: return@clickable
+                                    viewModel.ensureSavedToHistory()
+                                    scope.launch {
+                                        CodeImageExporter.createSharePngIntent(context, item, shareTitle)
+                                            .onSuccess { chooser ->
+                                                runCatching { context.startActivity(chooser) }
+                                                    .onFailure { onShowToast(shareErrorNotice, true) }
+                                            }
+                                            .onFailure { onShowToast(shareErrorNotice, true) }
+                                    }
+                                },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Share,
+                                contentDescription = stringResource(R.string.action_share_png),
+                                tint = colors.textPrimary,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
                     }
                 }
             }
@@ -504,10 +512,10 @@ private fun StudioTypePickerSheet(
         modifier = Modifier.fillMaxSize(),
     ) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-            LiquidGlassSurface(
-                hazeState = hazeState,
-                shape = RoundedCornerShape(30.dp),
-                tint = colors.glassTintStrong,
+            SpectraCard(
+                shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp, bottomStart = 28.dp, bottomEnd = 28.dp),
+                containerColor = colors.surfaceCard,
+                borderColor = colors.surfaceCardBorder,
                 modifier = Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding()
@@ -522,6 +530,14 @@ private fun StudioTypePickerSheet(
                     modifier = Modifier.fillMaxWidth().padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.CenterHorizontally)
+                            .width(36.dp)
+                            .height(4.dp)
+                            .clip(CircleShape)
+                            .background(colors.textSecondary.copy(alpha = 0.35f)),
+                    )
                     Text(
                         text = stringResource(R.string.studio_category_label),
                         color = colors.textSecondary,
@@ -630,10 +646,10 @@ private fun StudioColorSheet(
         modifier = Modifier.fillMaxSize(),
     ) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-            LiquidGlassSurface(
-                hazeState = hazeState,
-                shape = RoundedCornerShape(30.dp),
-                tint = colors.glassTintStrong,
+            SpectraCard(
+                shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp, bottomStart = 28.dp, bottomEnd = 28.dp),
+                containerColor = colors.surfaceCard,
+                borderColor = colors.surfaceCardBorder,
                 modifier = Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding()
@@ -648,6 +664,14 @@ private fun StudioColorSheet(
                     modifier = Modifier.fillMaxWidth().padding(20.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.CenterHorizontally)
+                            .width(36.dp)
+                            .height(4.dp)
+                            .clip(CircleShape)
+                            .background(colors.textSecondary.copy(alpha = 0.35f)),
+                    )
                     Text(
                         text = stringResource(R.string.studio_colors_section),
                         color = colors.textPrimary,

@@ -162,7 +162,7 @@ fun LiquidGlassSurface(
             .pressScale(interactionSource, enabled = onClick != null)
             .hazeGlass(input = HazeInput.Sources(hazeState), style = glassStyle)
             .background(sheenBrush, shape)
-            .border(BorderStroke(1.dp, colors.specularRimBrush), shape)
+            .border(BorderStroke(0.75.dp, colors.surfaceCardBorder), shape)
             .then(clickable),
         contentAlignment = contentAlignment,
     ) {
@@ -248,9 +248,8 @@ fun LiquidGlassPill(
 data class DockItem(val label: String, val icon: ImageVector)
 
 /**
- * Floating dock inspired by minimalist Liquid Glass navigation:
- * a refractive glass capsule for tabs paired with a detached high-contrast circular
- * quick-scan action button on the right.
+ * Sleek floating navigation bar: a frosted Liquid Glass capsule with horizontal
+ * icon+label pills paired with a matched-height detached circular Scan button.
  */
 @Composable
 fun FloatingLiquidGlassDock(
@@ -275,7 +274,8 @@ fun FloatingLiquidGlassDock(
         LiquidGlassSurface(
             hazeState = hazeState,
             shape = CircleShape,
-            tint = colors.glassTintStrong,
+            tint = if (colors.isDark) Color(0x8816161D) else Color(0xA6FFFFFF),
+            modifier = Modifier.shadow(elevation = 14.dp, shape = CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             Row(
@@ -307,8 +307,8 @@ fun FloatingLiquidGlassDock(
             Box(
                 modifier = Modifier
                     .pressScale(interactionSource, enabled = true)
-                    .size(58.dp)
-                    .shadow(elevation = 10.dp, shape = CircleShape)
+                    .size(54.dp)
+                    .shadow(elevation = 14.dp, shape = CircleShape)
                     .clip(CircleShape)
                     .background(bg)
                     .clickable(
@@ -323,7 +323,7 @@ fun FloatingLiquidGlassDock(
                     imageVector = scanItem.icon,
                     contentDescription = scanItem.label,
                     tint = fg,
-                    modifier = Modifier.size(24.dp),
+                    modifier = Modifier.size(22.dp),
                 )
             }
         }
@@ -334,7 +334,7 @@ fun FloatingLiquidGlassDock(
 private fun DockEntry(item: DockItem, selected: Boolean, onClick: () -> Unit) {
     val colors = SpectraTheme.colors
     val interactionSource = remember { MutableInteractionSource() }
-    val activeBg = if (colors.isDark) Color.White.copy(alpha = 0.14f) else Color.Black.copy(alpha = 0.08f)
+    val activeBg = if (colors.isDark) Color(0xFF2A2A35) else Color(0xFFE7E7EE)
     val pillColor by animateColorAsState(
         targetValue = if (selected) activeBg else Color.Transparent,
         label = "dockPill",
@@ -343,21 +343,21 @@ private fun DockEntry(item: DockItem, selected: Boolean, onClick: () -> Unit) {
         targetValue = if (selected) colors.textPrimary else colors.textSecondary,
         label = "dockContent",
     )
-    Column(
+    Row(
         modifier = Modifier
             .pressScale(interactionSource, enabled = true)
             .clip(CircleShape)
             .background(pillColor)
             .clickable(interactionSource = interactionSource, indication = null, role = Role.Tab, onClick = onClick)
-            .padding(horizontal = 22.dp, vertical = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+            .padding(horizontal = 18.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(7.dp),
     ) {
-        Icon(imageVector = item.icon, contentDescription = item.label, tint = contentColor, modifier = Modifier.size(20.dp))
+        Icon(imageVector = item.icon, contentDescription = item.label, tint = contentColor, modifier = Modifier.size(19.dp))
         Text(
             text = item.label,
             color = contentColor,
-            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.labelLarge,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
             maxLines = 1,
         )

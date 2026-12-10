@@ -163,11 +163,15 @@ class StudioViewModel(
 
     fun saveToHistory(onSaved: (CodeItem) -> Unit = {}) {
         val item = _uiState.value.previewItem ?: return
-        val signature = "${item.format.name}|${item.category.name}|${item.rawValue}|${item.fgColorArgb}|${item.bgColorArgb}"
+        val signature = "${item.format.name}|${item.category.name}|${item.rawValue}|${item.fgColorArgb}|${item.bgColorArgb}|fav"
         viewModelScope.launch {
-            val id = history.saveCode(item.copy(createdAtEpochMillis = System.currentTimeMillis()))
+            val favoriteItem = item.copy(
+                isFavorite = true,
+                createdAtEpochMillis = System.currentTimeMillis(),
+            )
+            val id = history.saveCode(favoriteItem)
             lastSavedSignature = signature
-            onSaved(item.copy(id = id))
+            onSaved(favoriteItem.copy(id = id))
         }
     }
 
@@ -175,10 +179,10 @@ class StudioViewModel(
     fun ensureSavedToHistory() {
         val item = _uiState.value.previewItem ?: return
         val signature = "${item.format.name}|${item.category.name}|${item.rawValue}|${item.fgColorArgb}|${item.bgColorArgb}"
-        if (lastSavedSignature == signature) return
+        if (lastSavedSignature == signature || lastSavedSignature == "$signature|fav") return
         lastSavedSignature = signature
         viewModelScope.launch {
-            history.saveCode(item.copy(createdAtEpochMillis = System.currentTimeMillis()))
+            history.saveCode(item.copy(isFavorite = false, createdAtEpochMillis = System.currentTimeMillis()))
         }
     }
 

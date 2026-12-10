@@ -32,7 +32,7 @@
 
     <!-- Mode Toggle & Bento Categories -->
     <string name="mode_qr">QR Code</string>
-    <string name="mode_barcode">1D Barcode</string>
+    <string name="mode_barcode">Barcode</string>
     <string name="section_quick_create">Quick Create</string>
     <string name="section_recent_activity">Recent Activity</string>
     <string name="action_view_all">View all</string>
@@ -196,8 +196,8 @@
     <string name="studio_contrast_optimal">WCAG %1$.1f:1 · Optimal</string>
     <string name="studio_contrast_low">WCAG %1$.1f:1 · Low contrast (hard to scan)</string>
     <string name="studio_contrast_inverted">WCAG %1$.1f:1 · Inverted (dark-on-light recommended)</string>
-    <string name="studio_action_save">Save to History</string>
-    <string name="studio_saved_notice">Code saved to history</string>
+    <string name="studio_action_save">Save Favorite</string>
+    <string name="studio_saved_notice">Saved to favorites</string>
     <string name="cd_back">Back</string>
 
     <!-- Phase 5: Saved History & Settings -->

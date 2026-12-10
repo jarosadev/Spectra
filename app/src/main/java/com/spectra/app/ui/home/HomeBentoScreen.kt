@@ -37,6 +37,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentPaste
+import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.ViewWeek
 import androidx.compose.material3.Icon
@@ -145,12 +146,7 @@ fun HomeBentoScreen(
                 }
             }
             item {
-                GlassSegmentedControl(
-                    hazeState = hazeState,
-                    options = listOf(
-                        CreateMode.QR to stringResource(R.string.mode_qr),
-                        CreateMode.BARCODE to stringResource(R.string.mode_barcode),
-                    ),
+                HomeModeSwitcher(
                     selected = mode,
                     onSelect = { mode = it },
                 )
@@ -220,6 +216,62 @@ private fun readClipboardText(context: Context): String? {
     val clip = manager.primaryClip ?: return null
     if (clip.itemCount == 0) return null
     return clip.getItemAt(0).coerceToText(context)?.toString()
+}
+
+@Composable
+private fun HomeModeSwitcher(
+    selected: CreateMode,
+    onSelect: (CreateMode) -> Unit,
+) {
+    val colors = SpectraTheme.colors
+    val activeBg = if (colors.isDark) Color(0xFF282832) else Color(0xFFFFFFFF)
+    SpectraCard(
+        shape = RoundedCornerShape(18.dp),
+        containerColor = if (colors.isDark) Color(0xFF14141A) else Color(0xFFEAEAEF),
+        borderColor = colors.surfaceCardBorder,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            listOf(
+                Triple(CreateMode.QR, Icons.Rounded.QrCode2, stringResource(R.string.mode_qr)),
+                Triple(CreateMode.BARCODE, Icons.Rounded.ViewWeek, stringResource(R.string.mode_barcode)),
+            ).forEach { (option, icon, label) ->
+                val isSelected = option == selected
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(if (isSelected) activeBg else Color.Transparent)
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            onClick = { onSelect(option) },
+                        )
+                        .padding(vertical = 11.dp, horizontal = 12.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = if (isSelected) colors.textPrimary else colors.textSecondary,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(7.dp))
+                    Text(
+                        text = label,
+                        color = if (isSelected) colors.textPrimary else colors.textSecondary,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
+    }
 }
 
 @Composable
