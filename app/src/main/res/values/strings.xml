@@ -199,4 +199,10 @@
     <string name="studio_action_save">Save to History</string>
     <string name="studio_saved_notice">Code saved to history</string>
     <string name="cd_back">Back</string>
+
+    <!-- Phase 5: Saved History & Settings -->
+    <string name="saved_category_all">All Types</string>
+    <string name="saved_no_matches_title">No matching codes</string>
+    <string name="saved_no_matches_subtitle">Try clearing your search or selecting a different filter.</string>
+    <string name="cd_clear_search">Clear search</string>
 </resources>

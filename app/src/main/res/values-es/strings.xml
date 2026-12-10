@@ -199,4 +199,10 @@
     <string name="studio_action_save">Guardar en Historial</string>
     <string name="studio_saved_notice">Código guardado en el historial</string>
     <string name="cd_back">Volver</string>
+
+    <!-- Phase 5: Saved History & Settings -->
+    <string name="saved_category_all">Todos los Tipos</string>
+    <string name="saved_no_matches_title">Sin resultados</string>
+    <string name="saved_no_matches_subtitle">Prueba a borrar la búsqueda o cambiar los filtros.</string>
+    <string name="cd_clear_search">Borrar búsqueda</string>
 </resources>

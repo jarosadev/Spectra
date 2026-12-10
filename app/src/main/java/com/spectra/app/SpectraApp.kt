@@ -36,7 +36,7 @@ import com.spectra.app.ui.components.AuroraBackdrop
 import com.spectra.app.ui.components.DockItem
 import com.spectra.app.ui.components.FloatingLiquidGlassDock
 import com.spectra.app.ui.details.CodeDetailsGlassSheet
-import com.spectra.app.ui.history.SavedPlaceholderScreen
+import com.spectra.app.ui.history.SavedHistoryScreen
 import com.spectra.app.ui.history.SavedViewModel
 import com.spectra.app.ui.home.HomeBentoScreen
 import com.spectra.app.ui.home.HomeViewModel
@@ -157,7 +157,7 @@ fun SpectraApp(container: SpectraAppContainer) {
                     )
                 }
                 composable(SpectraDestination.Saved.route) {
-                    SavedPlaceholderScreen(
+                    SavedHistoryScreen(
                         hazeState = hazeState,
                         viewModel = savedViewModel,
                         onItemClick = { item -> selectedDetailsItem = item },
