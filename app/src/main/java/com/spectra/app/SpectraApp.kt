@@ -1,5 +1,6 @@
 package com.spectra.app
 
+import android.net.Uri
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.Box
@@ -32,6 +33,8 @@ import com.spectra.app.data.actions.NativeActionExecutor
 import com.spectra.app.data.export.CodeImageExporter
 import com.spectra.app.di.SpectraAppContainer
 import com.spectra.app.domain.model.CodeItem
+import com.spectra.app.domain.model.CodeSource
+import com.spectra.app.domain.parser.PayloadParser
 import com.spectra.app.ui.components.AuroraBackdrop
 import com.spectra.app.ui.components.DockItem
 import com.spectra.app.ui.components.FloatingLiquidGlassDock
@@ -41,6 +44,8 @@ import com.spectra.app.ui.history.SavedViewModel
 import com.spectra.app.ui.home.HomeBentoScreen
 import com.spectra.app.ui.home.HomeViewModel
 import com.spectra.app.ui.navigation.SpectraDestination
+import com.spectra.app.ui.scanner.GalleryBarcodeDecoder
+import com.spectra.app.ui.scanner.GalleryScanResult
 import com.spectra.app.ui.scanner.ScannerFeedback
 import com.spectra.app.ui.scanner.ScannerScreen
 import com.spectra.app.ui.scanner.ScannerViewModel
@@ -50,10 +55,16 @@ import com.spectra.app.ui.studio.QrStudioScreen
 import com.spectra.app.ui.studio.StudioViewModel
 import com.spectra.app.ui.theme.SpectraTheme
 import dev.chrisbanes.haze.rememberHazeState
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 @Composable
-fun SpectraApp(container: SpectraAppContainer) {
+fun SpectraApp(
+    container: SpectraAppContainer,
+    sharedImageUriFlow: StateFlow<Uri?> = remember { MutableStateFlow(null) },
+    onSharedImageConsumed: () -> Unit = {},
+) {
     val homeViewModel: HomeViewModel = viewModel(
         factory = viewModelFactory {
             initializer { HomeViewModel(container.codeHistoryRepository, container.userPreferencesRepository) }
@@ -111,6 +122,41 @@ fun SpectraApp(container: SpectraAppContainer) {
         val saveErrorMsg = stringResource(R.string.export_save_error)
         val shareTitle = stringResource(R.string.export_share_title)
         val shareErrorMsg = stringResource(R.string.export_share_error)
+        val noCodeInImageMsg = stringResource(R.string.scanner_gallery_no_code)
+        val imageReadErrorMsg = stringResource(R.string.scanner_gallery_error)
+
+        val pendingSharedUri by sharedImageUriFlow.collectAsState()
+        LaunchedEffect(pendingSharedUri) {
+            val uri = pendingSharedUri ?: return@LaunchedEffect
+            onSharedImageConsumed()
+            when (val result = GalleryBarcodeDecoder.decode(context, uri)) {
+                is GalleryScanResult.Found -> {
+                    val raw = result.barcode.rawValue
+                    val format = result.barcode.format
+                    val classification = PayloadParser.classifyAndTitle(raw, format)
+                    val draft = CodeItem(
+                        rawValue = raw,
+                        displayTitle = classification.displayTitle,
+                        category = classification.category,
+                        format = format,
+                        source = CodeSource.SCANNED,
+                        createdAtEpochMillis = System.currentTimeMillis(),
+                    )
+                    val savedId = container.codeHistoryRepository.saveCode(draft)
+                    selectedDetailsItem = draft.copy(id = savedId)
+                    if (uiState.preferences.hapticEnabled) ScannerFeedback.triggerHaptic(context)
+                    if (uiState.preferences.autoCopyEnabled) {
+                        ScannerFeedback.copyToClipboard(context, appName, raw)
+                    }
+                }
+                GalleryScanResult.NotFound -> {
+                    Toast.makeText(context, noCodeInImageMsg, Toast.LENGTH_SHORT).show()
+                }
+                is GalleryScanResult.Error -> {
+                    Toast.makeText(context, imageReadErrorMsg, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
 
         fun navigateTo(destination: SpectraDestination) {
             navController.navigate(destination.route) {
