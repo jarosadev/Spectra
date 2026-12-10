@@ -205,4 +205,15 @@
     <string name="saved_no_matches_title">Sin resultados</string>
     <string name="saved_no_matches_subtitle">Prueba a borrar la búsqueda o cambiar los filtros.</string>
     <string name="cd_clear_search">Borrar búsqueda</string>
+    <string name="history_undo">Deshacer</string>
+    <string name="history_deleted_undo">Código eliminado</string>
+    <string name="history_select_mode">Seleccionar</string>
+    <string name="history_selected_count">%1$d seleccionados</string>
+    <string name="history_delete_selected">Eliminar (%1$d)</string>
+    <string name="history_clear_all">Vaciar Todo</string>
+    <string name="history_confirm_delete_title">¿Eliminar códigos seleccionados?</string>
+    <string name="history_confirm_delete_body">Se eliminarán permanentemente %1$d códigos del historial local.</string>
+    <string name="history_confirm_clear_title">¿Vaciar todo el historial?</string>
+    <string name="history_confirm_clear_body">Se eliminarán permanentemente todos los códigos guardados y escaneados de este dispositivo.</string>
+    <string name="action_cancel">Cancelar</string>
 </resources>
