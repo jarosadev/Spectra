@@ -190,4 +190,13 @@
     <string name="studio_val_too_long">El contenido supera el límite (%1$d)</string>
     <string name="studio_val_invalid_form">Completa los campos requeridos con valores válidos</string>
     <string name="studio_val_auto_checksum">Dígito de control GS1 autocompletado: %1$d</string>
+    <string name="studio_colors_section">Colores del Código</string>
+    <string name="studio_fg_label">Módulos</string>
+    <string name="studio_bg_label">Fondo</string>
+    <string name="studio_contrast_optimal">WCAG %1$.1f:1 · Óptimo</string>
+    <string name="studio_contrast_low">WCAG %1$.1f:1 · Bajo contraste (difícil de leer)</string>
+    <string name="studio_contrast_inverted">WCAG %1$.1f:1 · Invertido (se recomienda oscuro sobre claro)</string>
+    <string name="studio_action_save">Guardar en Historial</string>
+    <string name="studio_saved_notice">Código guardado en el historial</string>
+    <string name="cd_back">Volver</string>
 </resources>

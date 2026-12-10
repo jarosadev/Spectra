@@ -88,6 +88,7 @@ fun HomeBentoScreen(
     onAccentSelected: (AuroraAccent) -> Unit,
     onLanguageSelected: (String) -> Unit,
     onViewAll: () -> Unit,
+    onOpenStudio: (CodeCategory, CodeFormat, String?) -> Unit = { _, _, _ -> },
     onRecentClick: (CodeItem) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
@@ -125,6 +126,9 @@ fun HomeBentoScreen(
                     ClipboardPill(
                         hazeState = hazeState,
                         suggestion = clip,
+                        onOpenInStudio = {
+                            onOpenStudio(clip.category, CodeFormat.QR_CODE, clip.text)
+                        },
                         onUse = {
                             onUseClipboard()
                             Toast.makeText(context, savedToast, Toast.LENGTH_SHORT).show()
@@ -151,9 +155,16 @@ fun HomeBentoScreen(
             }
             item {
                 if (mode == CreateMode.QR) {
-                    QrBentoGrid(hazeState, onOpen1D = { mode = CreateMode.BARCODE })
+                    QrBentoGrid(
+                        hazeState = hazeState,
+                        onOpenCategory = { cat -> onOpenStudio(cat, CodeFormat.QR_CODE, null) },
+                        onOpen1D = { mode = CreateMode.BARCODE },
+                    )
                 } else {
-                    BarcodeBentoGrid(hazeState)
+                    BarcodeBentoGrid(
+                        hazeState = hazeState,
+                        onOpenFormat = { fmt -> onOpenStudio(CodeCategory.TEXT, fmt, null) },
+                    )
                 }
             }
             item {
@@ -249,6 +260,7 @@ private fun TopBar(hazeState: HazeState, languageTag: String, onAppearanceClick:
 private fun ClipboardPill(
     hazeState: HazeState,
     suggestion: ClipboardSuggestion,
+    onOpenInStudio: () -> Unit,
     onUse: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -256,6 +268,7 @@ private fun ClipboardPill(
     LiquidGlassPill(
         hazeState = hazeState,
         tint = colors.accent.copy(alpha = 0.22f),
+        onClick = onOpenInStudio,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
@@ -306,13 +319,12 @@ private fun ClipboardPill(
 }
 
 @Composable
-private fun QrBentoGrid(hazeState: HazeState, onOpen1D: () -> Unit) {
+private fun QrBentoGrid(
+    hazeState: HazeState,
+    onOpenCategory: (CodeCategory) -> Unit,
+    onOpen1D: () -> Unit,
+) {
     val colors = SpectraTheme.colors
-    val context = LocalContext.current
-    val notice: (Int) -> Unit = { labelRes ->
-        val name = context.getString(labelRes)
-        Toast.makeText(context, context.getString(R.string.studio_phase4_notice, name), Toast.LENGTH_SHORT).show()
-    }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
             HeroTile(
@@ -321,7 +333,7 @@ private fun QrBentoGrid(hazeState: HazeState, onOpen1D: () -> Unit) {
                 subtitleRes = R.string.category_url_subtitle,
                 tint = colors.accent.copy(alpha = 0.20f),
                 modifier = Modifier.weight(1.15f),
-                onClick = { notice(R.string.category_url) },
+                onClick = { onOpenCategory(CodeCategory.URL) },
             )
             HeroTile(
                 hazeState = hazeState,
@@ -329,15 +341,15 @@ private fun QrBentoGrid(hazeState: HazeState, onOpen1D: () -> Unit) {
                 subtitleRes = R.string.category_wifi_subtitle,
                 tint = colors.aurora.orbSecondary.copy(alpha = 0.20f),
                 modifier = Modifier.weight(1f),
-                onClick = { notice(R.string.category_wifi) },
+                onClick = { onOpenCategory(CodeCategory.WIFI) },
             )
         }
         val tiles: List<Triple<ImageVector, Int, () -> Unit>> = listOf(
-            Triple(CodeCategory.VCARD.icon(), R.string.category_vcard) { notice(R.string.category_vcard) },
-            Triple(CodeCategory.EVENT.icon(), R.string.category_event) { notice(R.string.category_event) },
-            Triple(CodeCategory.LOCATION.icon(), R.string.category_location) { notice(R.string.category_location) },
-            Triple(CodeCategory.PHONE.icon(), R.string.category_phone) { notice(R.string.category_phone) },
-            Triple(CodeCategory.EMAIL_SMS.icon(), R.string.category_email_sms) { notice(R.string.category_email_sms) },
+            Triple(CodeCategory.VCARD.icon(), R.string.category_vcard) { onOpenCategory(CodeCategory.VCARD) },
+            Triple(CodeCategory.EVENT.icon(), R.string.category_event) { onOpenCategory(CodeCategory.EVENT) },
+            Triple(CodeCategory.LOCATION.icon(), R.string.category_location) { onOpenCategory(CodeCategory.LOCATION) },
+            Triple(CodeCategory.PHONE.icon(), R.string.category_phone) { onOpenCategory(CodeCategory.PHONE) },
+            Triple(CodeCategory.EMAIL_SMS.icon(), R.string.category_email_sms) { onOpenCategory(CodeCategory.EMAIL_SMS) },
             Triple(Icons.Rounded.ViewWeek, R.string.category_barcode_1d, onOpen1D),
         )
         tiles.chunked(3).forEach { rowTiles ->
@@ -351,19 +363,17 @@ private fun QrBentoGrid(hazeState: HazeState, onOpen1D: () -> Unit) {
 }
 
 @Composable
-private fun BarcodeBentoGrid(hazeState: HazeState) {
-    val context = LocalContext.current
+private fun BarcodeBentoGrid(
+    hazeState: HazeState,
+    onOpenFormat: (CodeFormat) -> Unit,
+) {
     val formats = listOf(CodeFormat.EAN_13, CodeFormat.EAN_8, CodeFormat.UPC_A, CodeFormat.CODE_128, CodeFormat.PDF_417, CodeFormat.DATA_MATRIX)
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         formats.chunked(3).forEach { rowFormats ->
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
                 rowFormats.forEach { format ->
                     CompactTile(hazeState, Icons.Rounded.ViewWeek, format.displayName, Modifier.weight(1f)) {
-                        Toast.makeText(
-                            context,
-                            context.getString(R.string.studio_phase4_notice, format.displayName),
-                            Toast.LENGTH_SHORT,
-                        ).show()
+                        onOpenFormat(format)
                     }
                 }
             }

@@ -44,6 +44,8 @@ import com.spectra.app.ui.navigation.SpectraDestination
 import com.spectra.app.ui.scanner.ScannerFeedback
 import com.spectra.app.ui.scanner.ScannerScreen
 import com.spectra.app.ui.scanner.ScannerViewModel
+import com.spectra.app.ui.studio.QrStudioScreen
+import com.spectra.app.ui.studio.StudioViewModel
 import com.spectra.app.ui.theme.SpectraTheme
 import dev.chrisbanes.haze.rememberHazeState
 import kotlinx.coroutines.launch
@@ -62,6 +64,9 @@ fun SpectraApp(container: SpectraAppContainer) {
         factory = viewModelFactory {
             initializer { ScannerViewModel(container.codeHistoryRepository, container.userPreferencesRepository) }
         },
+    )
+    val studioViewModel: StudioViewModel = viewModel(
+        factory = viewModelFactory { initializer { StudioViewModel(container.codeHistoryRepository) } },
     )
     val uiState by homeViewModel.uiState.collectAsState()
     var selectedDetailsItem by remember { mutableStateOf<CodeItem?>(null) }
@@ -130,7 +135,18 @@ fun SpectraApp(container: SpectraAppContainer) {
                             AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
                         },
                         onViewAll = { navigateTo(SpectraDestination.Saved) },
+                        onOpenStudio = { category, format, prefill ->
+                            studioViewModel.configureInitial(category, format, prefill)
+                            navController.navigate("studio") { launchSingleTop = true }
+                        },
                         onRecentClick = { item -> selectedDetailsItem = item },
+                    )
+                }
+                composable("studio") {
+                    QrStudioScreen(
+                        hazeState = hazeState,
+                        viewModel = studioViewModel,
+                        onBack = { navController.popBackStack() },
                     )
                 }
                 composable(SpectraDestination.Scan.route) {
@@ -149,13 +165,15 @@ fun SpectraApp(container: SpectraAppContainer) {
                 }
             }
 
-            FloatingLiquidGlassDock(
-                hazeState = hazeState,
-                items = dockItems,
-                selectedIndex = selectedIndex,
-                onSelect = { navigateTo(SpectraDestination.entries[it]) },
-                modifier = Modifier.align(Alignment.BottomCenter),
-            )
+            if (SpectraDestination.entries.any { it.route == currentRoute }) {
+                FloatingLiquidGlassDock(
+                    hazeState = hazeState,
+                    items = dockItems,
+                    selectedIndex = selectedIndex,
+                    onSelect = { navigateTo(SpectraDestination.entries[it]) },
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                )
+            }
 
             CodeDetailsGlassSheet(
                 item = selectedDetailsItem,
