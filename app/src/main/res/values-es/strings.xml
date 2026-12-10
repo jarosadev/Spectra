@@ -97,4 +97,7 @@
     <string name="scanner_zoom_05">0.5×</string>
     <string name="scanner_zoom_1">1×</string>
     <string name="scanner_zoom_2">2×</string>
+    <string name="scanner_batch_mode">Lote</string>
+    <string name="scanner_batch_latest">Último en lote</string>
+    <string name="scanner_single_resume">Escanear otro</string>
 </resources>

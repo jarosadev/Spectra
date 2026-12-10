@@ -50,6 +50,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.DynamicFeed
 import androidx.compose.material.icons.rounded.FlashOff
 import androidx.compose.material.icons.rounded.FlashOn
 import androidx.compose.material.icons.rounded.Lock
@@ -92,6 +93,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.spectra.app.R
+import com.spectra.app.domain.model.CodeFormat
 import com.spectra.app.domain.model.CodeItem
 import com.spectra.app.ui.components.LiquidGlassCard
 import com.spectra.app.ui.components.LiquidGlassPill
@@ -108,6 +110,7 @@ import kotlin.math.abs
 fun ScannerScreen(
     hazeState: HazeState,
     viewModel: ScannerViewModel,
+    onOpenCodeDetails: ((CodeItem) -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -118,6 +121,7 @@ fun ScannerScreen(
     val galleryErrorMsg = stringResource(R.string.scanner_gallery_error)
     val copiedMsg = stringResource(R.string.scanner_copied_notice)
     val appName = stringResource(R.string.app_name)
+    val latestOpenDetails by rememberUpdatedState(onOpenCodeDetails)
 
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
@@ -157,6 +161,9 @@ fun ScannerScreen(
                         ScannerFeedback.copyToClipboard(context, appName, event.item.rawValue)
                         Toast.makeText(context, copiedMsg, Toast.LENGTH_SHORT).show()
                     }
+                    if (event.openDetailsImmediately) {
+                        latestOpenDetails?.invoke(event.item)
+                    }
                 }
             }
         }
@@ -184,11 +191,15 @@ fun ScannerScreen(
             LiveCameraScannerContent(
                 hazeState = hazeState,
                 uiState = uiState,
+                hasExternalDetailsHandler = onOpenCodeDetails != null,
                 onCameraCapabilities = viewModel::onCameraCapabilities,
                 onZoomRatioUpdated = viewModel::onZoomRatioUpdated,
                 onToggleTorch = viewModel::toggleTorch,
                 onTorchReset = { viewModel.setTorchEnabled(false) },
+                onToggleBatchMode = viewModel::toggleBatchMode,
                 onBarcodeDetected = viewModel::onBarcodeDetected,
+                onDismissSingleItem = viewModel::dismissActiveSingleItem,
+                onOpenCodeDetails = { item -> onOpenCodeDetails?.invoke(item) },
                 onCameraError = viewModel::onCameraError,
                 onPickFromGallery = onPickFromGallery,
             )
@@ -212,11 +223,15 @@ fun ScannerScreen(
 private fun LiveCameraScannerContent(
     hazeState: HazeState,
     uiState: ScannerUiState,
+    hasExternalDetailsHandler: Boolean,
     onCameraCapabilities: (flashAvailable: Boolean, currentZoom: Float, minZoom: Float, maxZoom: Float) -> Unit,
     onZoomRatioUpdated: (Float) -> Unit,
     onToggleTorch: () -> Boolean,
     onTorchReset: () -> Unit,
-    onBarcodeDetected: (String, com.spectra.app.domain.model.CodeFormat) -> Unit,
+    onToggleBatchMode: () -> Unit,
+    onBarcodeDetected: (String, CodeFormat) -> Unit,
+    onDismissSingleItem: () -> Unit,
+    onOpenCodeDetails: (CodeItem) -> Unit,
     onCameraError: (String?) -> Unit,
     onPickFromGallery: () -> Unit,
 ) {
@@ -224,6 +239,7 @@ private fun LiveCameraScannerContent(
     val lifecycleOwner = LocalLifecycleOwner.current
     val cameraErrorFallback = stringResource(R.string.scanner_camera_error)
     val latestOnDetected by rememberUpdatedState(onBarcodeDetected)
+    val latestPaused by rememberUpdatedState(uiState.isAnalysisPaused)
     val currentZoomState by rememberUpdatedState(uiState.zoomRatio)
     val minZoomState by rememberUpdatedState(uiState.minZoomRatio)
     val maxZoomState by rememberUpdatedState(uiState.maxZoomRatio)
@@ -245,7 +261,7 @@ private fun LiveCameraScannerContent(
         val mainExecutor = ContextCompat.getMainExecutor(context)
         val analysisExecutor = Executors.newSingleThreadExecutor()
         val analyzer = MlKitBarcodeAnalyzer(
-            isPaused = { false },
+            isPaused = { latestPaused },
             onDetected = { detected ->
                 mainExecutor.execute {
                     latestOnDetected(detected.rawValue, detected.format)
@@ -339,8 +355,8 @@ private fun LiveCameraScannerContent(
                 .hazeSource(hazeState),
         )
 
-        // Subtle animated viewfinder laser reticle
         ScannerLaserReticle(
+            paused = uiState.isAnalysisPaused,
             modifier = Modifier
                 .align(Alignment.Center)
                 .padding(horizontal = 44.dp)
@@ -348,7 +364,6 @@ private fun LiveCameraScannerContent(
                 .aspectRatio(1f),
         )
 
-        // Tap-to-focus ring
         FocusRingOverlay(
             tapOffset = focusTapOffset,
             tapKey = focusTapSequence,
@@ -357,6 +372,9 @@ private fun LiveCameraScannerContent(
 
         ScannerTopBar(
             hazeState = hazeState,
+            batchModeEnabled = uiState.batchModeEnabled,
+            batchCount = uiState.batchCount,
+            onToggleBatchMode = onToggleBatchMode,
             modifier = Modifier
                 .align(Alignment.TopCenter)
                 .fillMaxWidth()
@@ -364,7 +382,6 @@ private fun LiveCameraScannerContent(
                 .padding(horizontal = 20.dp, vertical = 12.dp),
         )
 
-        // Bottom HUD controls suspended above the floating dock
         Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
@@ -373,13 +390,37 @@ private fun LiveCameraScannerContent(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            AnimatedVisibility(visible = uiState.latestItem != null, enter = fadeIn(), exit = fadeOut()) {
-                uiState.latestItem?.let { item ->
-                    LatestDetectedPill(hazeState = hazeState, item = item)
+            // Non-blocking floating glass card for latest code in batch mode
+            AnimatedVisibility(
+                visible = uiState.batchModeEnabled && uiState.batchLatestItem != null,
+                enter = fadeIn(),
+                exit = fadeOut(),
+            ) {
+                uiState.batchLatestItem?.let { item ->
+                    BatchLatestCard(
+                        hazeState = hazeState,
+                        item = item,
+                        batchCount = uiState.batchCount,
+                        onClick = { onOpenCodeDetails(item) },
+                    )
                 }
             }
 
-            // Zoom pills + Torch + Gallery controls
+            // Inline fallback card when in single-scan mode without an external sheet wired
+            AnimatedVisibility(
+                visible = !hasExternalDetailsHandler && !uiState.batchModeEnabled && uiState.activeSingleItem != null,
+                enter = fadeIn(),
+                exit = fadeOut(),
+            ) {
+                uiState.activeSingleItem?.let { item ->
+                    SingleScanPausedCard(
+                        hazeState = hazeState,
+                        item = item,
+                        onResume = onDismissSingleItem,
+                    )
+                }
+            }
+
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -493,25 +534,86 @@ private fun ZoomPillsRow(
 }
 
 @Composable
-private fun LatestDetectedPill(hazeState: HazeState, item: CodeItem) {
+private fun BatchLatestCard(
+    hazeState: HazeState,
+    item: CodeItem,
+    batchCount: Int,
+    onClick: () -> Unit,
+) {
     val colors = SpectraTheme.colors
-    LiquidGlassPill(
+    LiquidGlassCard(
         hazeState = hazeState,
+        shape = RoundedCornerShape(24.dp),
+        tint = colors.glassTintStrong,
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Box(
+                modifier = Modifier.size(36.dp).clip(CircleShape).background(colors.accent),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = batchCount.toString(),
+                    color = colors.onAccent,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "${stringResource(R.string.scanner_batch_latest)} · ${item.format.displayName}",
+                    color = colors.accent,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                )
+                Text(
+                    text = item.displayTitle,
+                    color = colors.textPrimary,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = item.rawValue,
+                    color = colors.textSecondary,
+                    style = MaterialTheme.typography.labelMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SingleScanPausedCard(
+    hazeState: HazeState,
+    item: CodeItem,
+    onResume: () -> Unit,
+) {
+    val colors = SpectraTheme.colors
+    LiquidGlassCard(
+        hazeState = hazeState,
+        shape = RoundedCornerShape(24.dp),
         tint = colors.glassTintStrong,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Icon(Icons.Rounded.QrCodeScanner, contentDescription = null, tint = colors.accent, modifier = Modifier.size(18.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = item.displayTitle,
                     color = colors.textPrimary,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.titleMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -524,17 +626,25 @@ private fun LatestDetectedPill(hazeState: HazeState, item: CodeItem) {
                 )
             }
             Text(
-                text = item.format.displayName,
-                color = colors.accent,
-                style = MaterialTheme.typography.labelMedium,
+                text = stringResource(R.string.scanner_single_resume),
+                color = colors.onAccent,
+                style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .background(colors.accent)
+                    .clickable(onClick = onResume)
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
             )
         }
     }
 }
 
 @Composable
-private fun ScannerLaserReticle(modifier: Modifier = Modifier) {
+private fun ScannerLaserReticle(
+    paused: Boolean,
+    modifier: Modifier = Modifier,
+) {
     val accent = SpectraTheme.colors.accent
     val transition = rememberInfiniteTransition(label = "laserReticle")
     val lineProgress by transition.animateFloat(
@@ -560,13 +670,15 @@ private fun ScannerLaserReticle(modifier: Modifier = Modifier) {
         drawCorner(0f, h, 1f, -1f)
         drawCorner(w, h, -1f, -1f)
 
-        val y = h * lineProgress
-        drawRoundRect(
-            brush = Brush.horizontalGradient(listOf(Color.Transparent, accent, Color.Transparent)),
-            topLeft = Offset(w * 0.06f, y),
-            size = Size(w * 0.88f, 3.dp.toPx()),
-            cornerRadius = CornerRadius(2.dp.toPx()),
-        )
+        if (!paused) {
+            val y = h * lineProgress
+            drawRoundRect(
+                brush = Brush.horizontalGradient(listOf(Color.Transparent, accent, Color.Transparent)),
+                topLeft = Offset(w * 0.06f, y),
+                size = Size(w * 0.88f, 3.dp.toPx()),
+                cornerRadius = CornerRadius(2.dp.toPx()),
+            )
+        }
     }
 }
 
@@ -602,6 +714,9 @@ private fun FocusRingOverlay(
 @Composable
 private fun ScannerTopBar(
     hazeState: HazeState,
+    batchModeEnabled: Boolean,
+    batchCount: Int,
+    onToggleBatchMode: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val colors = SpectraTheme.colors
@@ -611,17 +726,8 @@ private fun ScannerTopBar(
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         LiquidGlassPill(hazeState = hazeState) {
-            Text(
-                text = stringResource(R.string.scanner_title),
-                color = colors.textPrimary,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-            )
-        }
-        LiquidGlassPill(hazeState = hazeState) {
             Row(
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
@@ -629,8 +735,57 @@ private fun ScannerTopBar(
                 Text(
                     text = stringResource(R.string.scanner_badge_offline),
                     color = colors.textPrimary,
-                    style = MaterialTheme.typography.labelMedium,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
                 )
+            }
+        }
+
+        if (onToggleBatchMode != null) {
+            val pillTint = if (batchModeEnabled) {
+                colors.accent.copy(alpha = 0.28f)
+            } else {
+                colors.glassTint
+            }
+            LiquidGlassPill(
+                hazeState = hazeState,
+                tint = pillTint,
+                onClick = onToggleBatchMode,
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.DynamicFeed,
+                        contentDescription = null,
+                        tint = if (batchModeEnabled) colors.accent else colors.textPrimary,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Text(
+                        text = stringResource(R.string.scanner_batch_mode),
+                        color = colors.textPrimary,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = if (batchModeEnabled) FontWeight.Bold else FontWeight.Medium,
+                    )
+                    if (batchModeEnabled && batchCount > 0) {
+                        Box(
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .background(colors.accent)
+                                .padding(horizontal = 7.dp, vertical = 2.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = batchCount.toString(),
+                                color = colors.onAccent,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                            )
+                        }
+                    }
+                }
             }
         }
     }
@@ -650,7 +805,13 @@ private fun CameraPermissionOverlay(
         modifier = modifier,
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
-        ScannerTopBar(hazeState = hazeState, modifier = Modifier.fillMaxWidth())
+        ScannerTopBar(
+            hazeState = hazeState,
+            batchModeEnabled = false,
+            batchCount = 0,
+            onToggleBatchMode = null,
+            modifier = Modifier.fillMaxWidth(),
+        )
 
         LiquidGlassCard(
             hazeState = hazeState,
