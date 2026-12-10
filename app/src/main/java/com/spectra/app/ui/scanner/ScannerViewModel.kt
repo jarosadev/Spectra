@@ -9,8 +9,8 @@ import com.spectra.app.domain.model.CodeFormat
 import com.spectra.app.domain.model.CodeItem
 import com.spectra.app.domain.model.CodeSource
 import com.spectra.app.domain.model.UserPreferences
+import com.spectra.app.domain.parser.PayloadParser
 import com.spectra.app.domain.scanner.BatchScanDeduplicator
-import com.spectra.app.ui.home.ClipboardClassifier
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -192,17 +192,15 @@ class ScannerViewModel(
     }
 
     private fun persistDetectedBarcode(rawValue: String, format: CodeFormat, fromGallery: Boolean) {
-        val classified = ClipboardClassifier.classify(rawValue)
-        val category = classified?.category ?: CodeCategory.TEXT
-        val title = ClipboardClassifier.titleFor(rawValue, category)
+        val classification = PayloadParser.classifyAndTitle(rawValue, format)
         val prefs = uiState.value.preferences
         val inBatch = batchModeEnabled.value
 
         viewModelScope.launch {
             val draft = CodeItem(
                 rawValue = rawValue,
-                displayTitle = title,
-                category = category,
+                displayTitle = classification.displayTitle,
+                category = classification.category,
                 format = format,
                 source = CodeSource.SCANNED,
                 createdAtEpochMillis = System.currentTimeMillis(),
