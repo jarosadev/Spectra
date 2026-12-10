@@ -11,6 +11,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,6 +29,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.spectra.app.data.actions.NativeActionExecutor
+import com.spectra.app.data.export.CodeImageExporter
 import com.spectra.app.di.SpectraAppContainer
 import com.spectra.app.domain.model.CodeItem
 import com.spectra.app.ui.components.AuroraBackdrop
@@ -44,6 +46,7 @@ import com.spectra.app.ui.scanner.ScannerScreen
 import com.spectra.app.ui.scanner.ScannerViewModel
 import com.spectra.app.ui.theme.SpectraTheme
 import dev.chrisbanes.haze.rememberHazeState
+import kotlinx.coroutines.launch
 
 @Composable
 fun SpectraApp(container: SpectraAppContainer) {
@@ -88,10 +91,14 @@ fun SpectraApp(container: SpectraAppContainer) {
         }
 
         val dockItems = SpectraDestination.entries.map { DockItem(stringResource(it.labelRes), it.icon) }
+        val scope = rememberCoroutineScope()
         val appName = stringResource(R.string.app_name)
         val copiedMsg = stringResource(R.string.scanner_copied_notice)
         val deletedMsg = stringResource(R.string.details_deleted_notice)
-        val exportPendingMsg = stringResource(R.string.details_export_pending)
+        val savedGalleryMsg = stringResource(R.string.export_saved_gallery)
+        val saveErrorMsg = stringResource(R.string.export_save_error)
+        val shareTitle = stringResource(R.string.export_share_title)
+        val shareErrorMsg = stringResource(R.string.export_share_error)
 
         fun navigateTo(destination: SpectraDestination) {
             navController.navigate(destination.route) {
@@ -165,11 +172,30 @@ fun SpectraApp(container: SpectraAppContainer) {
                     ScannerFeedback.copyToClipboard(context, appName, item.rawValue)
                     Toast.makeText(context, copiedMsg, Toast.LENGTH_SHORT).show()
                 },
-                onSharePng = {
-                    Toast.makeText(context, exportPendingMsg, Toast.LENGTH_SHORT).show()
+                onSharePng = { item ->
+                    scope.launch {
+                        CodeImageExporter.createSharePngIntent(context, item, shareTitle)
+                            .onSuccess { chooserIntent ->
+                                runCatching { context.startActivity(chooserIntent) }
+                                    .onFailure {
+                                        Toast.makeText(context, shareErrorMsg, Toast.LENGTH_SHORT).show()
+                                    }
+                            }
+                            .onFailure {
+                                Toast.makeText(context, shareErrorMsg, Toast.LENGTH_SHORT).show()
+                            }
+                    }
                 },
-                onSavePng = {
-                    Toast.makeText(context, exportPendingMsg, Toast.LENGTH_SHORT).show()
+                onSavePng = { item ->
+                    scope.launch {
+                        CodeImageExporter.savePngToGallery(context, item)
+                            .onSuccess {
+                                Toast.makeText(context, savedGalleryMsg, Toast.LENGTH_SHORT).show()
+                            }
+                            .onFailure {
+                                Toast.makeText(context, saveErrorMsg, Toast.LENGTH_SHORT).show()
+                            }
+                    }
                 },
                 onDelete = { item ->
                     savedViewModel.delete(item)
