@@ -355,6 +355,7 @@ fun QrStudioScreen(
         // Floating Bottom Action Bar (hidden whenever a modal sheet is open so controls never overlap!)
         val actionsEnabled = previewItem != null
         val showBottomBar = !showTypePicker && !showColorSheet
+        val softShadowColor = Color.Black.copy(alpha = if (colors.isDark) 0.30f else 0.14f)
         AnimatedVisibility(
             visible = showBottomBar,
             enter = slideInVertically { it } + fadeIn(),
@@ -372,99 +373,132 @@ fun QrStudioScreen(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                // Primary floating Save to Favorites CTA
+                // Primary floating Download PNG CTA (auto-saves to history)
                 Row(
                     modifier = Modifier
                         .weight(1f)
-                        .height(54.dp)
-                        .shadow(elevation = 10.dp, shape = CircleShape)
+                        .height(52.dp)
+                        .shadow(
+                            elevation = 8.dp,
+                            shape = CircleShape,
+                            ambientColor = softShadowColor,
+                            spotColor = softShadowColor,
+                        )
                         .clip(CircleShape)
                         .background(colors.primaryButton)
                         .clickable(enabled = actionsEnabled) {
-                            viewModel.saveToHistory {
-                                onShowToast(savedNotice, false)
+                            val item = previewItem ?: return@clickable
+                            viewModel.ensureSavedToHistory()
+                            scope.launch {
+                                CodeImageExporter.savePngToGallery(context, item)
+                                    .onSuccess { onShowToast(savedGalleryNotice, false) }
+                                    .onFailure { onShowToast(saveErrorNotice, true) }
                             }
                         }
-                        .padding(horizontal = 20.dp),
+                        .padding(horizontal = 14.dp),
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.Star,
+                        imageVector = Icons.Rounded.Download,
                         contentDescription = null,
                         tint = colors.onPrimaryButton,
-                        modifier = Modifier.size(20.dp),
+                        modifier = Modifier.size(19.dp),
                     )
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(7.dp))
                     Text(
-                        text = stringResource(R.string.studio_action_save),
+                        text = stringResource(R.string.studio_action_download),
                         color = colors.onPrimaryButton,
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
 
-                // Floating Liquid Glass PNG (auto-saves to history) & Share capsule
-                LiquidGlassSurface(
+                // Equal-sized floating Favorite pill
+                LiquidGlassPill(
                     hazeState = studioOverlayHaze,
-                    shape = CircleShape,
                     tint = colors.glassTintStrong,
-                    contentAlignment = Alignment.Center,
+                    onClick = if (actionsEnabled) {
+                        {
+                            viewModel.saveToHistory {
+                                onShowToast(savedNotice, false)
+                            }
+                        }
+                    } else {
+                        null
+                    },
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(52.dp)
+                        .shadow(
+                            elevation = 6.dp,
+                            shape = CircleShape,
+                            ambientColor = softShadowColor,
+                            spotColor = softShadowColor,
+                        ),
                 ) {
                     Row(
-                        modifier = Modifier.padding(4.dp),
-                        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp),
+                        horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .size(46.dp)
-                                .clip(CircleShape)
-                                .clickable(enabled = actionsEnabled) {
-                                    val item = previewItem ?: return@clickable
-                                    viewModel.ensureSavedToHistory()
-                                    scope.launch {
-                                        CodeImageExporter.savePngToGallery(context, item)
-                                            .onSuccess { onShowToast(savedGalleryNotice, false) }
-                                            .onFailure { onShowToast(saveErrorNotice, true) }
-                                    }
-                                },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Download,
-                                contentDescription = stringResource(R.string.action_save_png),
-                                tint = colors.textPrimary,
-                                modifier = Modifier.size(21.dp),
-                            )
-                        }
-                        Box(
-                            modifier = Modifier
-                                .size(46.dp)
-                                .clip(CircleShape)
-                                .clickable(enabled = actionsEnabled) {
-                                    val item = previewItem ?: return@clickable
-                                    viewModel.ensureSavedToHistory()
-                                    scope.launch {
-                                        CodeImageExporter.createSharePngIntent(context, item, shareTitle)
-                                            .onSuccess { chooser ->
-                                                runCatching { context.startActivity(chooser) }
-                                                    .onFailure { onShowToast(shareErrorNotice, true) }
-                                            }
+                        Icon(
+                            imageVector = Icons.Rounded.Star,
+                            contentDescription = null,
+                            tint = colors.textPrimary,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = stringResource(R.string.studio_action_favorite),
+                            color = colors.textPrimary,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+
+                // Matched-height floating Share circle button (auto-saves to history)
+                LiquidGlassPill(
+                    hazeState = studioOverlayHaze,
+                    tint = colors.glassTintStrong,
+                    onClick = if (actionsEnabled) {
+                        {
+                            val item = previewItem
+                            viewModel.ensureSavedToHistory()
+                            scope.launch {
+                                CodeImageExporter.createSharePngIntent(context, item, shareTitle)
+                                    .onSuccess { chooser ->
+                                        runCatching { context.startActivity(chooser) }
                                             .onFailure { onShowToast(shareErrorNotice, true) }
                                     }
-                                },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Share,
-                                contentDescription = stringResource(R.string.action_share_png),
-                                tint = colors.textPrimary,
-                                modifier = Modifier.size(20.dp),
-                            )
+                                    .onFailure { onShowToast(shareErrorNotice, true) }
+                            }
                         }
-                    }
+                    } else {
+                        null
+                    },
+                    modifier = Modifier
+                        .size(52.dp)
+                        .shadow(
+                            elevation = 6.dp,
+                            shape = CircleShape,
+                            ambientColor = softShadowColor,
+                            spotColor = softShadowColor,
+                        ),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Share,
+                        contentDescription = stringResource(R.string.action_share_png),
+                        tint = colors.textPrimary,
+                        modifier = Modifier.size(20.dp),
+                    )
                 }
             }
         }
@@ -517,10 +551,17 @@ private fun StudioTypePickerSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = colors.surfaceCard,
-        scrimColor = Color.Black.copy(alpha = 0.55f),
+        containerColor = if (colors.isDark) Color(0xF516161D) else Color(0xFCFFFFFF),
+        tonalElevation = 0.dp,
+        scrimColor = Color.Black.copy(alpha = if (colors.isDark) 0.34f else 0.14f),
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        dragHandle = { BottomSheetDefaults.DragHandle(color = colors.textSecondary.copy(alpha = 0.45f)) },
+        dragHandle = {
+            BottomSheetDefaults.DragHandle(
+                color = colors.textSecondary.copy(alpha = 0.26f),
+                width = 36.dp,
+                height = 4.dp,
+            )
+        },
     ) {
         Column(
             modifier = Modifier
@@ -621,10 +662,17 @@ private fun StudioColorSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = colors.surfaceCard,
-        scrimColor = Color.Black.copy(alpha = 0.55f),
+        containerColor = if (colors.isDark) Color(0xF516161D) else Color(0xFCFFFFFF),
+        tonalElevation = 0.dp,
+        scrimColor = Color.Black.copy(alpha = if (colors.isDark) 0.34f else 0.14f),
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        dragHandle = { BottomSheetDefaults.DragHandle(color = colors.textSecondary.copy(alpha = 0.45f)) },
+        dragHandle = {
+            BottomSheetDefaults.DragHandle(
+                color = colors.textSecondary.copy(alpha = 0.26f),
+                width = 36.dp,
+                height = 4.dp,
+            )
+        },
     ) {
         Column(
             modifier = Modifier

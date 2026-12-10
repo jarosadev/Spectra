@@ -119,10 +119,17 @@ fun CodeDetailsGlassSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = colors.surfaceCard,
-        scrimColor = Color.Black.copy(alpha = 0.55f),
+        containerColor = if (colors.isDark) Color(0xF516161D) else Color(0xFCFFFFFF),
+        tonalElevation = 0.dp,
+        scrimColor = Color.Black.copy(alpha = if (colors.isDark) 0.34f else 0.14f),
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
-        dragHandle = { BottomSheetDefaults.DragHandle(color = colors.textSecondary.copy(alpha = 0.45f)) },
+        dragHandle = {
+            BottomSheetDefaults.DragHandle(
+                color = colors.textSecondary.copy(alpha = 0.26f),
+                width = 36.dp,
+                height = 4.dp,
+            )
+        },
     ) {
         SheetBody(
             item = item,
@@ -326,7 +333,7 @@ private fun BadgeChip(text: String, highlighted: Boolean) {
         maxLines = 1,
         modifier = Modifier
             .clip(CircleShape)
-            .background(if (highlighted) colors.accent.copy(alpha = 0.16f) else colors.glassTint)
+            .background(if (highlighted) colors.accent.copy(alpha = 0.16f) else colors.surfaceCardAlt)
             .padding(horizontal = 8.dp, vertical = 2.dp),
     )
 }
@@ -409,7 +416,7 @@ private fun KeyValueRow(label: String, value: String, monospace: Boolean = false
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(colors.glassTint)
+            .background(colors.surfaceCardAlt)
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
@@ -434,7 +441,7 @@ private fun WifiPasswordRow(password: String, onCopy: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(colors.glassTint)
+            .background(colors.surfaceCardAlt)
             .padding(start = 14.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -488,7 +495,7 @@ private fun QuickActionButton(
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(18.dp))
-            .background(colors.glassTint)
+            .background(colors.surfaceCardAlt)
             .clickable(onClick = onClick)
             .padding(vertical = 10.dp, horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,

@@ -53,6 +53,7 @@ import dev.chrisbanes.haze.HazeInput
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.glass.GlassOptics
 import dev.chrisbanes.haze.glass.GlassStyle
+import dev.chrisbanes.haze.glass.OpticalSizeValue
 import dev.chrisbanes.haze.glass.hazeGlass
 
 private val SquircleLarge = RoundedCornerShape(28.dp)
@@ -76,6 +77,12 @@ private fun Modifier.pressScale(
     }
 }
 
+/** Controls whether Liquid Glass renders with full refractive optics (Home/dock) or ultra-soft frost (Studio/controls). */
+enum class LiquidGlassIntensity {
+    SOFT,
+    VIVID,
+}
+
 /**
  * Base Liquid Glass surface. The Haze glass modifier is applied to the outer node; only the
  * inner content box is clipped so Haze's specular edge outline remains visible.
@@ -86,64 +93,126 @@ fun LiquidGlassSurface(
     modifier: Modifier = Modifier,
     shape: RoundedCornerShape = SquircleLarge,
     tint: Color = SpectraTheme.colors.glassTint,
+    intensity: LiquidGlassIntensity = LiquidGlassIntensity.SOFT,
     onClick: (() -> Unit)? = null,
     contentAlignment: Alignment = Alignment.TopStart,
     content: @Composable () -> Unit,
 ) {
     val colors = SpectraTheme.colors
     val isDark = colors.isDark
-    val glassStyle = remember(shape, tint, isDark) {
-        if (isDark) {
-            GlassStyle.clear.then {
-                optics(GlassOptics.clear)
-                tint(tint)
-                shape(shape)
-                whitePoint(-0.20f)
-                contrast(0.10f)
-                chromaMultiplier(1.30f)
-                specularIntensity(0.75f)
-                ambientResponse(0.18f)
-                chromaticAberrationStrength(0.32f)
-                edgeShadow(Color.Black.copy(alpha = 0.30f))
-                edgeOutline(Color.Black.copy(alpha = 0.42f), 0.7.dp, topAndBottomStrength = 0.15f)
-                rimHighlight(0.75f, 1.2.dp, 0.25f)
+    val softOptics = remember {
+        GlassOptics.regular.copy(
+            refractionStrength = 0.12f,
+            refractionDisplacement = 3.dp,
+            refractionFoldStrength = 0f,
+            refractionDetailIntensity = 0.06f,
+            blurRadius = OpticalSizeValue.Fixed(22.dp),
+        )
+    }
+    val glassStyle = remember(shape, tint, isDark, intensity, softOptics) {
+        when (intensity) {
+            LiquidGlassIntensity.VIVID -> if (isDark) {
+                GlassStyle.clear.then {
+                    optics(GlassOptics.clear)
+                    tint(tint)
+                    shape(shape)
+                    whitePoint(-0.20f)
+                    contrast(0.10f)
+                    chromaMultiplier(1.30f)
+                    specularIntensity(0.75f)
+                    ambientResponse(0.18f)
+                    chromaticAberrationStrength(0.32f)
+                    edgeShadow(Color.Black.copy(alpha = 0.30f))
+                    edgeOutline(Color.Black.copy(alpha = 0.42f), 0.7.dp, topAndBottomStrength = 0.15f)
+                    rimHighlight(0.75f, 1.2.dp, 0.25f)
+                }
+            } else {
+                GlassStyle.clear.then {
+                    optics(GlassOptics.clear)
+                    tint(tint)
+                    shape(shape)
+                    whitePoint(0.14f)
+                    contrast(0.06f)
+                    chromaMultiplier(1.15f)
+                    specularIntensity(0.65f)
+                    ambientResponse(0.14f)
+                    chromaticAberrationStrength(0.28f)
+                    edgeShadow(Color.Black.copy(alpha = 0.10f))
+                    edgeOutline(Color.Black.copy(alpha = 0.16f), 0.7.dp, topAndBottomStrength = 0.10f)
+                    rimHighlight(0.95f, 1.2.dp, 0.25f)
+                }
             }
-        } else {
-            GlassStyle.clear.then {
-                optics(GlassOptics.clear)
-                tint(tint)
-                shape(shape)
-                whitePoint(0.14f)
-                contrast(0.06f)
-                chromaMultiplier(1.15f)
-                specularIntensity(0.65f)
-                ambientResponse(0.14f)
-                chromaticAberrationStrength(0.28f)
-                edgeShadow(Color.Black.copy(alpha = 0.10f))
-                edgeOutline(Color.Black.copy(alpha = 0.16f), 0.7.dp, topAndBottomStrength = 0.10f)
-                rimHighlight(0.95f, 1.2.dp, 0.25f)
+            LiquidGlassIntensity.SOFT -> if (isDark) {
+                GlassStyle.clear.then {
+                    optics(softOptics)
+                    tint(tint)
+                    shape(shape)
+                    whitePoint(-0.08f)
+                    contrast(0.02f)
+                    chromaMultiplier(1.06f)
+                    specularIntensity(0.12f)
+                    ambientResponse(0.03f)
+                    chromaticAberrationStrength(0f)
+                    edgeShadow(Color.Transparent)
+                    edgeOutline(Color.Transparent, 0.dp)
+                    rimHighlight(0.14f, 0.75.dp, 0f)
+                }
+            } else {
+                GlassStyle.clear.then {
+                    optics(softOptics)
+                    tint(tint)
+                    shape(shape)
+                    whitePoint(0.06f)
+                    contrast(0.02f)
+                    chromaMultiplier(1.04f)
+                    specularIntensity(0.10f)
+                    ambientResponse(0.03f)
+                    chromaticAberrationStrength(0f)
+                    edgeShadow(Color.Transparent)
+                    edgeOutline(Color.Transparent, 0.dp)
+                    rimHighlight(0.18f, 0.75.dp, 0f)
+                }
             }
         }
     }
-    val sheenBrush = remember(isDark) {
-        if (isDark) {
-            Brush.linearGradient(
-                listOf(
-                    Color.White.copy(alpha = 0.14f),
-                    Color.White.copy(alpha = 0.02f),
-                    Color.Transparent,
-                    Color.White.copy(alpha = 0.05f),
-                ),
-            )
-        } else {
-            Brush.linearGradient(
-                listOf(
-                    Color.White.copy(alpha = 0.45f),
-                    Color.White.copy(alpha = 0.10f),
-                    Color.Transparent,
-                    Color.White.copy(alpha = 0.18f),
-                ),
-            )
+    val sheenBrush = remember(isDark, intensity) {
+        when (intensity) {
+            LiquidGlassIntensity.VIVID -> if (isDark) {
+                Brush.linearGradient(
+                    listOf(
+                        Color.White.copy(alpha = 0.14f),
+                        Color.White.copy(alpha = 0.02f),
+                        Color.Transparent,
+                        Color.White.copy(alpha = 0.05f),
+                    ),
+                )
+            } else {
+                Brush.linearGradient(
+                    listOf(
+                        Color.White.copy(alpha = 0.45f),
+                        Color.White.copy(alpha = 0.10f),
+                        Color.Transparent,
+                        Color.White.copy(alpha = 0.18f),
+                    ),
+                )
+            }
+            LiquidGlassIntensity.SOFT -> if (isDark) {
+                Brush.linearGradient(
+                    listOf(
+                        Color.White.copy(alpha = 0.07f),
+                        Color.White.copy(alpha = 0.01f),
+                        Color.Transparent,
+                    ),
+                )
+            } else {
+                Brush.linearGradient(
+                    listOf(
+                        Color.White.copy(alpha = 0.24f),
+                        Color.White.copy(alpha = 0.05f),
+                        Color.Transparent,
+                    ),
+                )
+            }
         }
     }
     val interactionSource = remember { MutableInteractionSource() }
@@ -231,6 +300,7 @@ fun LiquidGlassPill(
     hazeState: HazeState,
     modifier: Modifier = Modifier,
     tint: Color = SpectraTheme.colors.glassTint,
+    intensity: LiquidGlassIntensity = LiquidGlassIntensity.SOFT,
     onClick: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
@@ -239,6 +309,7 @@ fun LiquidGlassPill(
         modifier = modifier,
         shape = CircleShape,
         tint = tint,
+        intensity = intensity,
         onClick = onClick,
         contentAlignment = Alignment.Center,
         content = content,
@@ -271,11 +342,18 @@ fun FloatingLiquidGlassDock(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        val softShadowColor = Color.Black.copy(alpha = if (colors.isDark) 0.35f else 0.14f)
         LiquidGlassSurface(
             hazeState = hazeState,
             shape = CircleShape,
             tint = if (colors.isDark) Color(0x8816161D) else Color(0xA6FFFFFF),
-            modifier = Modifier.shadow(elevation = 14.dp, shape = CircleShape),
+            intensity = LiquidGlassIntensity.VIVID,
+            modifier = Modifier.shadow(
+                elevation = 12.dp,
+                shape = CircleShape,
+                ambientColor = softShadowColor,
+                spotColor = softShadowColor,
+            ),
             contentAlignment = Alignment.Center,
         ) {
             Row(
@@ -308,7 +386,12 @@ fun FloatingLiquidGlassDock(
                 modifier = Modifier
                     .pressScale(interactionSource, enabled = true)
                     .size(54.dp)
-                    .shadow(elevation = 14.dp, shape = CircleShape)
+                    .shadow(
+                        elevation = 8.dp,
+                        shape = CircleShape,
+                        ambientColor = softShadowColor,
+                        spotColor = softShadowColor,
+                    )
                     .clip(CircleShape)
                     .background(bg)
                     .clickable(

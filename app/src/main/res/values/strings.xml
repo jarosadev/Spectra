@@ -197,6 +197,8 @@
     <string name="studio_contrast_low">WCAG %1$.1f:1 · Low contrast (hard to scan)</string>
     <string name="studio_contrast_inverted">WCAG %1$.1f:1 · Inverted (dark-on-light recommended)</string>
     <string name="studio_action_save">Save Favorite</string>
+    <string name="studio_action_download">Download</string>
+    <string name="studio_action_favorite">Favorite</string>
     <string name="studio_saved_notice">Saved to favorites</string>
     <string name="cd_back">Back</string>
 

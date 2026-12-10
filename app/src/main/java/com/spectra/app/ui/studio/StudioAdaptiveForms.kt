@@ -4,6 +4,7 @@ import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.content.Context
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -37,7 +38,7 @@ import com.spectra.app.domain.model.CodeCategory
 import com.spectra.app.domain.model.CodeFormat
 import com.spectra.app.domain.parser.CommsKind
 import com.spectra.app.domain.parser.WifiEncryption
-import com.spectra.app.ui.components.GlassSegmentedControl
+import com.spectra.app.ui.components.SpectraSegmentedControl
 import com.spectra.app.ui.theme.SpectraTheme
 import dev.chrisbanes.haze.HazeState
 import java.time.Instant
@@ -118,12 +119,11 @@ fun StudioCategoryForm(
                     label = stringResource(R.string.details_field_ssid),
                     placeholder = stringResource(R.string.studio_hint_ssid),
                 )
-                GlassSegmentedControl(
-                    hazeState = hazeState,
+                SpectraSegmentedControl(
                     options = listOf(
-                        WifiEncryption.WPA to "WPA/WPA2",
-                        WifiEncryption.WEP to "WEP",
-                        WifiEncryption.OPEN to stringResource(R.string.details_wifi_open),
+                        Triple(WifiEncryption.WPA, "WPA/WPA2", null),
+                        Triple(WifiEncryption.WEP, "WEP", null),
+                        Triple(WifiEncryption.OPEN, stringResource(R.string.details_wifi_open), null),
                     ),
                     selected = state.wifiEncryption,
                     onSelect = viewModel::setWifiEncryption,
@@ -141,7 +141,8 @@ fun StudioCategoryForm(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(18.dp))
-                        .background(SpectraTheme.colors.glassTint)
+                        .background(SpectraTheme.colors.surfaceCardAlt)
+                        .border(1.dp, SpectraTheme.colors.surfaceCardBorder, RoundedCornerShape(18.dp))
                         .padding(horizontal = 16.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -212,11 +213,10 @@ fun StudioCategoryForm(
                 )
             }
             CodeCategory.EMAIL_SMS -> {
-                GlassSegmentedControl(
-                    hazeState = hazeState,
+                SpectraSegmentedControl(
                     options = listOf(
-                        CommsKind.EMAIL to stringResource(R.string.studio_comms_email),
-                        CommsKind.SMS to stringResource(R.string.studio_comms_sms),
+                        Triple(CommsKind.EMAIL, stringResource(R.string.studio_comms_email), null),
+                        Triple(CommsKind.SMS, stringResource(R.string.studio_comms_sms), null),
                     ),
                     selected = state.commsKind,
                     onSelect = viewModel::setCommsKind,
@@ -331,22 +331,24 @@ fun GlassTextField(
     singleLine: Boolean = true,
 ) {
     val colors = SpectraTheme.colors
+    val fieldContainer = if (colors.isDark) colors.surfaceCardAlt else Color(0xFFF7F7FA)
+    val fieldBorder = if (colors.isDark) Color.White.copy(alpha = 0.20f) else Color(0xFFC5CCD6)
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         label = { Text(label) },
-        placeholder = { Text(placeholder, color = colors.textSecondary.copy(alpha = 0.7f)) },
+        placeholder = { Text(placeholder, color = colors.textSecondary.copy(alpha = 0.72f)) },
         singleLine = singleLine,
         maxLines = if (singleLine) 1 else 4,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = OutlinedTextFieldDefaults.colors(
             focusedTextColor = colors.textPrimary,
             unfocusedTextColor = colors.textPrimary,
-            focusedContainerColor = colors.glassTint,
-            unfocusedContainerColor = colors.glassTint,
+            focusedContainerColor = fieldContainer,
+            unfocusedContainerColor = fieldContainer,
             focusedBorderColor = colors.accent,
-            unfocusedBorderColor = colors.specularHigh.copy(alpha = 0.35f),
+            unfocusedBorderColor = fieldBorder,
             focusedLabelColor = colors.accent,
             unfocusedLabelColor = colors.textSecondary,
             cursorColor = colors.accent,
@@ -370,8 +372,9 @@ private fun EventDateTimeRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
-            .background(colors.glassTint)
+            .clip(RoundedCornerShape(16.dp))
+            .background(colors.surfaceCardAlt)
+            .border(1.dp, colors.surfaceCardBorder, RoundedCornerShape(16.dp))
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),

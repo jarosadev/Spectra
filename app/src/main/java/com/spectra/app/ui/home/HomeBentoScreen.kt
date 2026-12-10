@@ -71,6 +71,7 @@ import com.spectra.app.domain.model.CodeItem
 import com.spectra.app.domain.model.CodeSource
 import com.spectra.app.domain.model.ThemePreference
 import com.spectra.app.ui.components.GlassSegmentedControl
+import com.spectra.app.ui.components.LiquidGlassIntensity
 import com.spectra.app.ui.components.LiquidGlassPill
 import com.spectra.app.ui.components.LiquidGlassSurface
 import com.spectra.app.ui.components.SpectraCard
@@ -313,7 +314,12 @@ private fun TopBar(hazeState: HazeState, languageTag: String, onAppearanceClick:
             )
         }
         val cd = stringResource(R.string.settings_title)
-        LiquidGlassPill(hazeState = hazeState, onClick = onAppearanceClick) {
+        LiquidGlassPill(
+            hazeState = hazeState,
+            tint = if (colors.isDark) Color(0x47121217) else Color(0x52FFFFFF),
+            intensity = LiquidGlassIntensity.VIVID,
+            onClick = onAppearanceClick,
+        ) {
             Icon(
                 imageVector = Icons.Rounded.Settings,
                 contentDescription = cd,
@@ -336,6 +342,7 @@ private fun ClipboardPill(
     LiquidGlassPill(
         hazeState = hazeState,
         tint = colors.accent.copy(alpha = 0.22f),
+        intensity = LiquidGlassIntensity.VIVID,
         onClick = onOpenInStudio,
         modifier = Modifier.fillMaxWidth(),
     ) {

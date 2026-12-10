@@ -303,12 +303,17 @@ fun SavedHistoryScreen(
                     val selected = option == state.filter
                     Text(
                         text = stringResource(option.labelRes()),
-                        color = if (selected) colors.onAccent else colors.textPrimary,
+                        color = if (selected) colors.onPrimaryButton else colors.textPrimary,
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                         modifier = Modifier
                             .clip(CircleShape)
-                            .background(if (selected) colors.accent else colors.glassTint)
+                            .background(if (selected) colors.primaryButton else colors.surfaceCard)
+                            .border(
+                                width = 1.dp,
+                                color = if (selected) Color.Transparent else colors.surfaceCardBorder,
+                                shape = CircleShape,
+                            )
                             .clickable { viewModel.setFilter(option) }
                             .padding(horizontal = 16.dp, vertical = 8.dp),
                     )
@@ -525,7 +530,12 @@ private fun CategoryFilterChip(
         fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
         modifier = Modifier
             .clip(CircleShape)
-            .background(if (selected) colors.accent.copy(alpha = 0.20f) else colors.glassTint)
+            .background(if (selected) colors.accent.copy(alpha = 0.16f) else colors.surfaceCard)
+            .border(
+                width = 1.dp,
+                color = if (selected) colors.accent.copy(alpha = 0.35f) else colors.surfaceCardBorder,
+                shape = CircleShape,
+            )
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 6.dp),
     )
