@@ -47,10 +47,15 @@ import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.Wifi
+import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -64,6 +69,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -85,6 +92,7 @@ import dev.chrisbanes.haze.HazeState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CodeDetailsGlassSheet(
     item: CodeItem?,
@@ -97,46 +105,36 @@ fun CodeDetailsGlassSheet(
     onSavePng: (CodeItem) -> Unit,
     onDelete: (CodeItem) -> Unit,
 ) {
-    val visible = item != null
-    BackHandler(enabled = visible, onBack = onDismiss)
+    if (item == null) return
+    val colors = SpectraTheme.colors
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    AnimatedVisibility(visible = visible, enter = fadeIn(), exit = fadeOut()) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.52f))
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = onDismiss,
-                ),
-        )
+    LaunchedEffect(item.id) {
+        focusManager.clearFocus(force = true)
+        keyboardController?.hide()
     }
 
-    AnimatedVisibility(
-        visible = visible,
-        enter = slideInVertically { it } + fadeIn(),
-        exit = slideOutVertically { it } + fadeOut(),
-        modifier = Modifier.fillMaxSize(),
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        containerColor = colors.surfaceCard,
+        scrimColor = Color.Black.copy(alpha = 0.55f),
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        dragHandle = { BottomSheetDefaults.DragHandle(color = colors.textSecondary.copy(alpha = 0.45f)) },
     ) {
-        if (item != null) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.BottomCenter,
-            ) {
-                SheetBody(
-                    item = item,
-                    hazeState = hazeState,
-                    onDismiss = onDismiss,
-                    onToggleFavorite = { onToggleFavorite(item) },
-                    onPrimaryAction = { parsed -> onPrimaryAction(item, parsed) },
-                    onCopy = { onCopy(item) },
-                    onSharePng = { onSharePng(item) },
-                    onSavePng = { onSavePng(item) },
-                    onDelete = { onDelete(item) },
-                )
-            }
-        }
+        SheetBody(
+            item = item,
+            hazeState = hazeState,
+            onDismiss = onDismiss,
+            onToggleFavorite = { onToggleFavorite(item) },
+            onPrimaryAction = { parsed -> onPrimaryAction(item, parsed) },
+            onCopy = { onCopy(item) },
+            onSharePng = { onSharePng(item) },
+            onSavePng = { onSavePng(item) },
+            onDelete = { onDelete(item) },
+        )
     }
 }
 
@@ -169,28 +167,15 @@ private fun SheetBody(
         }
     }
 
-    LiquidGlassSurface(
-        hazeState = hazeState,
-        shape = RoundedCornerShape(32.dp),
-        tint = colors.glassTintStrong,
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = 14.dp, vertical = 12.dp)
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = {},
-            ),
+            .heightIn(max = 640.dp)
+            .verticalScroll(rememberScrollState())
+            .padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(max = 660.dp)
-                .verticalScroll(rememberScrollState())
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
             // Header: icon + title + favorite + close
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -329,7 +314,6 @@ private fun SheetBody(
             }
         }
     }
-}
 
 @Composable
 private fun BadgeChip(text: String, highlighted: Boolean) {

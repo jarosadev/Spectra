@@ -45,9 +45,13 @@ import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -66,6 +70,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -121,12 +127,19 @@ fun QrStudioScreen(
 ) {
     val colors = SpectraTheme.colors
     val context = LocalContext.current
+    val focusManager = LocalFocusManager.current
+    val keyboardController = LocalSoftwareKeyboardController.current
     val scope = rememberCoroutineScope()
     val state by viewModel.uiState.collectAsState()
     val studioOverlayHaze = rememberHazeState()
 
     var showTypePicker by rememberSaveable { mutableStateOf(false) }
     var showColorSheet by rememberSaveable { mutableStateOf(false) }
+
+    fun dismissKeyboard() {
+        focusManager.clearFocus(force = true)
+        keyboardController?.hide()
+    }
 
     val savedNotice = stringResource(R.string.studio_saved_notice)
     val savedGalleryNotice = stringResource(R.string.export_saved_gallery)
@@ -203,7 +216,10 @@ fun QrStudioScreen(
                     LiquidGlassPill(
                         hazeState = hazeState,
                         tint = colors.glassTintStrong,
-                        onClick = { showTypePicker = true },
+                        onClick = {
+                            dismissKeyboard()
+                            showTypePicker = true
+                        },
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
@@ -229,7 +245,10 @@ fun QrStudioScreen(
 
                     LiquidGlassPill(
                         hazeState = hazeState,
-                        onClick = { showColorSheet = true },
+                        onClick = {
+                            dismissKeyboard()
+                            showColorSheet = true
+                        },
                     ) {
                         Box(
                             modifier = Modifier.padding(11.dp),
@@ -480,6 +499,7 @@ fun QrStudioScreen(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun StudioTypePickerSheet(
     visible: Boolean,
@@ -490,130 +510,100 @@ private fun StudioTypePickerSheet(
     onSelectFormat: (CodeFormat) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    if (!visible) return
     val colors = SpectraTheme.colors
-    BackHandler(enabled = visible, onBack = onDismiss)
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    AnimatedVisibility(visible = visible, enter = fadeIn(), exit = fadeOut()) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.45f))
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = onDismiss,
-                ),
-        )
-    }
-    AnimatedVisibility(
-        visible = visible,
-        enter = slideInVertically { it } + fadeIn(),
-        exit = slideOutVertically { it } + fadeOut(),
-        modifier = Modifier.fillMaxSize(),
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        containerColor = colors.surfaceCard,
+        scrimColor = Color.Black.copy(alpha = 0.55f),
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        dragHandle = { BottomSheetDefaults.DragHandle(color = colors.textSecondary.copy(alpha = 0.45f)) },
     ) {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-            SpectraCard(
-                shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp, bottomStart = 28.dp, bottomEnd = 28.dp),
-                containerColor = colors.surfaceCard,
-                borderColor = colors.surfaceCardBorder,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .navigationBarsPadding()
-                    .padding(16.dp)
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = {},
-                    ),
-            ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(20.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.studio_category_label),
+                color = colors.textSecondary,
+                style = MaterialTheme.typography.labelMedium,
+            )
+            CodeCategory.entries.chunked(2).forEach { pair ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.CenterHorizontally)
-                            .width(36.dp)
-                            .height(4.dp)
-                            .clip(CircleShape)
-                            .background(colors.textSecondary.copy(alpha = 0.35f)),
-                    )
-                    Text(
-                        text = stringResource(R.string.studio_category_label),
-                        color = colors.textSecondary,
-                        style = MaterialTheme.typography.labelMedium,
-                    )
-                    CodeCategory.entries.chunked(2).forEach { pair ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    pair.forEach { cat ->
+                        val selected = selectedFormat == CodeFormat.QR_CODE && cat == selectedCategory
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(if (selected) colors.primaryButton else colors.surfaceCardAlt)
+                                .clickable { onSelectCategory(cat) }
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                            contentAlignment = Alignment.Center,
                         ) {
-                            pair.forEach { cat ->
-                                val selected = selectedFormat == CodeFormat.QR_CODE && cat == selectedCategory
-                                Box(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .clip(RoundedCornerShape(14.dp))
-                                        .background(if (selected) colors.primaryButton else colors.surfaceCardAlt)
-                                        .clickable { onSelectCategory(cat) }
-                                        .padding(horizontal = 12.dp, vertical = 10.dp),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Text(
-                                        text = stringResource(cat.labelRes()),
-                                        color = if (selected) colors.onPrimaryButton else colors.textPrimary,
-                                        style = MaterialTheme.typography.labelLarge,
-                                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    Text(
-                        text = stringResource(R.string.studio_format_label),
-                        color = colors.textSecondary,
-                        style = MaterialTheme.typography.labelMedium,
-                    )
-                    val formats = listOf(
-                        CodeFormat.QR_CODE,
-                        CodeFormat.EAN_13,
-                        CodeFormat.EAN_8,
-                        CodeFormat.UPC_A,
-                        CodeFormat.CODE_128,
-                        CodeFormat.PDF_417,
-                        CodeFormat.DATA_MATRIX,
-                        CodeFormat.AZTEC,
-                    )
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        formats.forEach { fmt ->
-                            val selected = fmt == selectedFormat
                             Text(
-                                text = fmt.displayName,
+                                text = stringResource(cat.labelRes()),
                                 color = if (selected) colors.onPrimaryButton else colors.textPrimary,
                                 style = MaterialTheme.typography.labelLarge,
                                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                                modifier = Modifier
-                                    .clip(CircleShape)
-                                    .background(if (selected) colors.primaryButton else colors.surfaceCardAlt)
-                                    .clickable { onSelectFormat(fmt) }
-                                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                     }
+                }
+            }
+
+            Text(
+                text = stringResource(R.string.studio_format_label),
+                color = colors.textSecondary,
+                style = MaterialTheme.typography.labelMedium,
+            )
+            val formats = listOf(
+                CodeFormat.QR_CODE,
+                CodeFormat.EAN_13,
+                CodeFormat.EAN_8,
+                CodeFormat.UPC_A,
+                CodeFormat.CODE_128,
+                CodeFormat.PDF_417,
+                CodeFormat.DATA_MATRIX,
+                CodeFormat.AZTEC,
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                formats.forEach { fmt ->
+                    val selected = fmt == selectedFormat
+                    Text(
+                        text = fmt.displayName,
+                        color = if (selected) colors.onPrimaryButton else colors.textPrimary,
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .background(if (selected) colors.primaryButton else colors.surfaceCardAlt)
+                            .clickable { onSelectFormat(fmt) }
+                            .padding(horizontal = 14.dp, vertical = 8.dp),
+                    )
                 }
             }
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun StudioColorSheet(
     visible: Boolean,
@@ -624,122 +614,91 @@ private fun StudioColorSheet(
     onSelectColors: (Int, Int) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    if (!visible) return
     val colors = SpectraTheme.colors
-    BackHandler(enabled = visible, onBack = onDismiss)
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
-    AnimatedVisibility(visible = visible, enter = fadeIn(), exit = fadeOut()) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.45f))
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = onDismiss,
-                ),
-        )
-    }
-    AnimatedVisibility(
-        visible = visible,
-        enter = slideInVertically { it } + fadeIn(),
-        exit = slideOutVertically { it } + fadeOut(),
-        modifier = Modifier.fillMaxSize(),
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        containerColor = colors.surfaceCard,
+        scrimColor = Color.Black.copy(alpha = 0.55f),
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        dragHandle = { BottomSheetDefaults.DragHandle(color = colors.textSecondary.copy(alpha = 0.45f)) },
     ) {
-        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-            SpectraCard(
-                shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp, bottomStart = 28.dp, bottomEnd = 28.dp),
-                containerColor = colors.surfaceCard,
-                borderColor = colors.surfaceCardBorder,
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.studio_colors_section),
+                color = colors.textPrimary,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+            ColorSwatchRow(
+                label = stringResource(R.string.studio_fg_label),
+                swatches = ForegroundSwatches,
+                selectedArgb = fgColorArgb,
+                onSelect = { fg -> onSelectColors(fg, bgColorArgb) },
+            )
+            ColorSwatchRow(
+                label = stringResource(R.string.studio_bg_label),
+                swatches = BackgroundSwatches,
+                selectedArgb = bgColorArgb,
+                onSelect = { bg -> onSelectColors(fgColorArgb, bg) },
+            )
+
+            val (badgeColor, badgeIcon, badgeText) = when (contrastReport.level) {
+                ContrastLevel.OPTIMAL -> Triple(
+                    Color(0xFF10B981),
+                    Icons.Rounded.CheckCircle,
+                    stringResource(R.string.studio_contrast_optimal, contrastReport.ratio),
+                )
+                ContrastLevel.LOW_CONTRAST -> Triple(
+                    Color(0xFFEF4444),
+                    Icons.Rounded.Warning,
+                    stringResource(R.string.studio_contrast_low, contrastReport.ratio),
+                )
+                ContrastLevel.INVERTED_WARNING -> Triple(
+                    Color(0xFFF59E0B),
+                    Icons.Rounded.Warning,
+                    stringResource(R.string.studio_contrast_inverted, contrastReport.ratio),
+                )
+            }
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .navigationBarsPadding()
-                    .padding(16.dp)
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = {},
-                    ),
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(badgeColor.copy(alpha = 0.16f))
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(20.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.CenterHorizontally)
-                            .width(36.dp)
-                            .height(4.dp)
-                            .clip(CircleShape)
-                            .background(colors.textSecondary.copy(alpha = 0.35f)),
-                    )
-                    Text(
-                        text = stringResource(R.string.studio_colors_section),
-                        color = colors.textPrimary,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    ColorSwatchRow(
-                        label = stringResource(R.string.studio_fg_label),
-                        swatches = ForegroundSwatches,
-                        selectedArgb = fgColorArgb,
-                        onSelect = { fg -> onSelectColors(fg, bgColorArgb) },
-                    )
-                    ColorSwatchRow(
-                        label = stringResource(R.string.studio_bg_label),
-                        swatches = BackgroundSwatches,
-                        selectedArgb = bgColorArgb,
-                        onSelect = { bg -> onSelectColors(fgColorArgb, bg) },
-                    )
+                Icon(badgeIcon, contentDescription = null, tint = badgeColor, modifier = Modifier.size(18.dp))
+                Text(
+                    text = badgeText,
+                    color = colors.textPrimary,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Medium,
+                )
+            }
 
-                    val (badgeColor, badgeIcon, badgeText) = when (contrastReport.level) {
-                        ContrastLevel.OPTIMAL -> Triple(
-                            Color(0xFF10B981),
-                            Icons.Rounded.CheckCircle,
-                            stringResource(R.string.studio_contrast_optimal, contrastReport.ratio),
-                        )
-                        ContrastLevel.LOW_CONTRAST -> Triple(
-                            Color(0xFFEF4444),
-                            Icons.Rounded.Warning,
-                            stringResource(R.string.studio_contrast_low, contrastReport.ratio),
-                        )
-                        ContrastLevel.INVERTED_WARNING -> Triple(
-                            Color(0xFFF59E0B),
-                            Icons.Rounded.Warning,
-                            stringResource(R.string.studio_contrast_inverted, contrastReport.ratio),
-                        )
-                    }
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(badgeColor.copy(alpha = 0.16f))
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Icon(badgeIcon, contentDescription = null, tint = badgeColor, modifier = Modifier.size(18.dp))
-                        Text(
-                            text = badgeText,
-                            color = colors.textPrimary,
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Medium,
-                        )
-                    }
-
-                    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
-                        Text(
-                            text = stringResource(R.string.action_done),
-                            color = colors.onPrimaryButton,
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier
-                                .clip(CircleShape)
-                                .background(colors.primaryButton)
-                                .clickable(onClick = onDismiss)
-                                .padding(horizontal = 22.dp, vertical = 10.dp),
-                        )
-                    }
-                }
+            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+                Text(
+                    text = stringResource(R.string.action_done),
+                    color = colors.onPrimaryButton,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(colors.primaryButton)
+                        .clickable(onClick = onDismiss)
+                        .padding(horizontal = 22.dp, vertical = 10.dp),
+                )
             }
         }
     }
