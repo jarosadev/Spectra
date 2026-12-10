@@ -60,6 +60,7 @@ private fun HistoryFilter.labelRes(): Int = when (this) {
 fun SavedPlaceholderScreen(
     hazeState: HazeState,
     viewModel: SavedViewModel,
+    onItemClick: (CodeItem) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val colors = SpectraTheme.colors
@@ -124,7 +125,13 @@ fun SavedPlaceholderScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 items(items, key = { it.id }) { item ->
-                    SavedRow(hazeState, item, onFavorite = { viewModel.toggleFavorite(item) }, onDelete = { viewModel.delete(item) })
+                    SavedRow(
+                        hazeState = hazeState,
+                        item = item,
+                        onClick = { onItemClick(item) },
+                        onFavorite = { viewModel.toggleFavorite(item) },
+                        onDelete = { viewModel.delete(item) },
+                    )
                 }
             }
         }
@@ -132,9 +139,20 @@ fun SavedPlaceholderScreen(
 }
 
 @Composable
-private fun SavedRow(hazeState: HazeState, item: CodeItem, onFavorite: () -> Unit, onDelete: () -> Unit) {
+private fun SavedRow(
+    hazeState: HazeState,
+    item: CodeItem,
+    onClick: () -> Unit,
+    onFavorite: () -> Unit,
+    onDelete: () -> Unit,
+) {
     val colors = SpectraTheme.colors
-    LiquidGlassCard(hazeState = hazeState, shape = RoundedCornerShape(22.dp), modifier = Modifier.fillMaxWidth()) {
+    LiquidGlassCard(
+        hazeState = hazeState,
+        shape = RoundedCornerShape(22.dp),
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(start = 14.dp, top = 10.dp, bottom = 10.dp, end = 6.dp),
             verticalAlignment = Alignment.CenterVertically,

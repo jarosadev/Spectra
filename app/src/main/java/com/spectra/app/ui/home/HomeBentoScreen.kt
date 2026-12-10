@@ -88,6 +88,7 @@ fun HomeBentoScreen(
     onAccentSelected: (AuroraAccent) -> Unit,
     onLanguageSelected: (String) -> Unit,
     onViewAll: () -> Unit,
+    onRecentClick: (CodeItem) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val colors = SpectraTheme.colors
@@ -177,7 +178,8 @@ fun HomeBentoScreen(
                 item { EmptyRecentCard(hazeState) }
             } else {
                 items(uiState.recent.size) { index ->
-                    RecentRow(hazeState, uiState.recent[index])
+                    val item = uiState.recent[index]
+                    RecentRow(hazeState, item, onClick = { onRecentClick(item) })
                 }
             }
         }
@@ -472,9 +474,14 @@ private fun EmptyRecentCard(hazeState: HazeState) {
 }
 
 @Composable
-private fun RecentRow(hazeState: HazeState, item: CodeItem) {
+private fun RecentRow(hazeState: HazeState, item: CodeItem, onClick: () -> Unit) {
     val colors = SpectraTheme.colors
-    LiquidGlassCard(hazeState = hazeState, shape = RoundedCornerShape(22.dp), modifier = Modifier.fillMaxWidth()) {
+    LiquidGlassCard(
+        hazeState = hazeState,
+        shape = RoundedCornerShape(22.dp),
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(14.dp),
             verticalAlignment = Alignment.CenterVertically,

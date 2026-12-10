@@ -100,4 +100,51 @@
     <string name="scanner_batch_mode">Batch</string>
     <string name="scanner_batch_latest">Latest in batch</string>
     <string name="scanner_single_resume">Scan next</string>
+
+    <!-- Phase 3: Details Glass Sheet & Actions -->
+    <string name="details_field_url">URL</string>
+    <string name="details_field_host">Domain</string>
+    <string name="details_field_ssid">Network (SSID)</string>
+    <string name="details_field_password">Password</string>
+    <string name="details_field_security">Security</string>
+    <string name="details_field_hidden">Hidden Network</string>
+    <string name="details_field_name">Name</string>
+    <string name="details_field_org">Organization</string>
+    <string name="details_field_phone">Phone</string>
+    <string name="details_field_email">Email</string>
+    <string name="details_field_address">Address</string>
+    <string name="details_field_website">Website</string>
+    <string name="details_field_recipient">Recipient</string>
+    <string name="details_field_subject">Subject</string>
+    <string name="details_field_message">Message</string>
+    <string name="details_field_location">Location</string>
+    <string name="details_field_coordinates">Coordinates</string>
+    <string name="details_field_event">Event</string>
+    <string name="details_field_start">Starts</string>
+    <string name="details_field_end">Ends</string>
+    <string name="details_field_description">Description</string>
+    <string name="details_field_content">Content</string>
+    <string name="details_gtin_badge">Product Barcode (GTIN)</string>
+    <string name="details_yes">Yes</string>
+    <string name="details_wifi_open">Open</string>
+
+    <string name="cta_open_url">Open Link</string>
+    <string name="cta_connect_wifi">Connect to Wi-Fi</string>
+    <string name="cta_add_contact">Add Contact</string>
+    <string name="cta_call_phone">Dial Number</string>
+    <string name="cta_send_email">Send Email</string>
+    <string name="cta_send_sms">Send SMS</string>
+    <string name="cta_open_map">Open in Maps</string>
+    <string name="cta_add_event">Add to Calendar</string>
+    <string name="cta_copy_text">Copy Content</string>
+
+    <string name="action_copy">Copy</string>
+    <string name="action_share_png">Share PNG</string>
+    <string name="action_save_png">Save PNG</string>
+    <string name="action_delete">Delete</string>
+    <string name="cd_toggle_password">Toggle password visibility</string>
+    <string name="cd_copy_password">Copy password</string>
+    <string name="details_password_copied">Wi-Fi password copied</string>
+    <string name="details_deleted_notice">Deleted from history</string>
+    <string name="details_export_pending">PNG export activates in the next step</string>
 </resources>

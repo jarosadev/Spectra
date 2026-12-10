@@ -1,13 +1,17 @@
 package com.spectra.app
 
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -24,14 +28,17 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.spectra.app.di.SpectraAppContainer
+import com.spectra.app.domain.model.CodeItem
 import com.spectra.app.ui.components.AuroraBackdrop
 import com.spectra.app.ui.components.DockItem
 import com.spectra.app.ui.components.FloatingLiquidGlassDock
+import com.spectra.app.ui.details.CodeDetailsGlassSheet
 import com.spectra.app.ui.history.SavedPlaceholderScreen
 import com.spectra.app.ui.history.SavedViewModel
 import com.spectra.app.ui.home.HomeBentoScreen
 import com.spectra.app.ui.home.HomeViewModel
 import com.spectra.app.ui.navigation.SpectraDestination
+import com.spectra.app.ui.scanner.ScannerFeedback
 import com.spectra.app.ui.scanner.ScannerScreen
 import com.spectra.app.ui.scanner.ScannerViewModel
 import com.spectra.app.ui.theme.SpectraTheme
@@ -53,11 +60,17 @@ fun SpectraApp(container: SpectraAppContainer) {
         },
     )
     val uiState by homeViewModel.uiState.collectAsState()
+    var selectedDetailsItem by remember { mutableStateOf<CodeItem?>(null) }
+
+    LaunchedEffect(selectedDetailsItem) {
+        scannerViewModel.setExternalDetailsSheetOpen(selectedDetailsItem != null)
+    }
 
     SpectraTheme(
         themePreference = uiState.preferences.themePreference,
         auroraAccent = uiState.preferences.auroraAccent,
     ) {
+        val context = LocalContext.current
         val hazeState = rememberHazeState()
         val navController = rememberNavController()
         val backStack by navController.currentBackStackEntryAsState()
@@ -74,6 +87,10 @@ fun SpectraApp(container: SpectraAppContainer) {
         }
 
         val dockItems = SpectraDestination.entries.map { DockItem(stringResource(it.labelRes), it.icon) }
+        val appName = stringResource(R.string.app_name)
+        val copiedMsg = stringResource(R.string.scanner_copied_notice)
+        val deletedMsg = stringResource(R.string.details_deleted_notice)
+        val exportPendingMsg = stringResource(R.string.details_export_pending)
 
         fun navigateTo(destination: SpectraDestination) {
             navController.navigate(destination.route) {
@@ -105,13 +122,22 @@ fun SpectraApp(container: SpectraAppContainer) {
                             AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
                         },
                         onViewAll = { navigateTo(SpectraDestination.Saved) },
+                        onRecentClick = { item -> selectedDetailsItem = item },
                     )
                 }
                 composable(SpectraDestination.Scan.route) {
-                    ScannerScreen(hazeState = hazeState, viewModel = scannerViewModel)
+                    ScannerScreen(
+                        hazeState = hazeState,
+                        viewModel = scannerViewModel,
+                        onOpenCodeDetails = { item -> selectedDetailsItem = item },
+                    )
                 }
                 composable(SpectraDestination.Saved.route) {
-                    SavedPlaceholderScreen(hazeState = hazeState, viewModel = savedViewModel)
+                    SavedPlaceholderScreen(
+                        hazeState = hazeState,
+                        viewModel = savedViewModel,
+                        onItemClick = { item -> selectedDetailsItem = item },
+                    )
                 }
             }
 
@@ -121,6 +147,35 @@ fun SpectraApp(container: SpectraAppContainer) {
                 selectedIndex = selectedIndex,
                 onSelect = { navigateTo(SpectraDestination.entries[it]) },
                 modifier = Modifier.align(Alignment.BottomCenter),
+            )
+
+            CodeDetailsGlassSheet(
+                item = selectedDetailsItem,
+                hazeState = hazeState,
+                onDismiss = { selectedDetailsItem = null },
+                onToggleFavorite = { item ->
+                    savedViewModel.toggleFavorite(item)
+                    selectedDetailsItem = item.copy(isFavorite = !item.isFavorite)
+                },
+                onPrimaryAction = { item, _ ->
+                    ScannerFeedback.copyToClipboard(context, appName, item.rawValue)
+                    Toast.makeText(context, copiedMsg, Toast.LENGTH_SHORT).show()
+                },
+                onCopy = { item ->
+                    ScannerFeedback.copyToClipboard(context, appName, item.rawValue)
+                    Toast.makeText(context, copiedMsg, Toast.LENGTH_SHORT).show()
+                },
+                onSharePng = {
+                    Toast.makeText(context, exportPendingMsg, Toast.LENGTH_SHORT).show()
+                },
+                onSavePng = {
+                    Toast.makeText(context, exportPendingMsg, Toast.LENGTH_SHORT).show()
+                },
+                onDelete = { item ->
+                    savedViewModel.delete(item)
+                    selectedDetailsItem = null
+                    Toast.makeText(context, deletedMsg, Toast.LENGTH_SHORT).show()
+                },
             )
         }
     }
