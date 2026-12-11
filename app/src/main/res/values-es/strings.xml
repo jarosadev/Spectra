@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Spectra</string>
+    <string name="app_name">QScan</string>
     <string name="app_tagline">Estudio QR y Códigos de Barras Liquid Glass Offline</string>
 
     <!-- Navigation Dock -->
@@ -84,7 +84,7 @@
 
     <!-- Phase 2: CameraX Scanner -->
     <string name="scanner_perm_title">Acceso a la Cámara Necesario</string>
-    <string name="scanner_perm_body">Spectra escanea códigos QR y de barras 100% offline en tu dispositivo. Ninguna imagen sale de tu teléfono.</string>
+    <string name="scanner_perm_body">QScan escanea códigos QR y de barras 100% offline en tu dispositivo. Ninguna imagen sale de tu teléfono.</string>
     <string name="scanner_perm_grant">Activar Cámara</string>
     <string name="scanner_perm_settings">Abrir Ajustes</string>
     <string name="scanner_gallery_action">Escanear desde Galería</string>
@@ -146,7 +146,7 @@
     <string name="cd_copy_password">Copiar contraseña</string>
     <string name="details_password_copied">Contraseña Wi-Fi copiada</string>
     <string name="details_deleted_notice">Eliminado del historial</string>
-    <string name="export_saved_gallery">PNG guardado en Pictures/Spectra</string>
+    <string name="export_saved_gallery">PNG guardado en Pictures/QScan</string>
     <string name="export_save_error">No se pudo guardar la imagen PNG</string>
     <string name="export_share_title">Compartir Código PNG</string>
     <string name="export_share_error">No se pudo compartir la imagen PNG</string>
@@ -227,7 +227,7 @@
     <string name="settings_batch_title">Modo lote por defecto</string>
     <string name="settings_batch_subtitle">Iniciar el escáner en captura continua</string>
     <string name="settings_privacy_title">100% Offline y Privado</string>
-    <string name="settings_privacy_body">Spectra nunca se conecta a internet. Todo el escaneo, generación e historial permanece únicamente en tu dispositivo.</string>
+    <string name="settings_privacy_body">QScan nunca se conecta a internet. Todo el escaneo, generación e historial permanece únicamente en tu dispositivo.</string>
     <string name="settings_saved_count">%1$d códigos guardados localmente</string>
     <string name="settings_cleared_notice">Historial local vaciado</string>
 

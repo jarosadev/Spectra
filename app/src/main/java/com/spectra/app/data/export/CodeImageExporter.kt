@@ -38,7 +38,7 @@ object CodeImageExporter {
                         val values = ContentValues().apply {
                             put(MediaStore.Images.Media.DISPLAY_NAME, fileName)
                             put(MediaStore.Images.Media.MIME_TYPE, "image/png")
-                            put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/Spectra")
+                            put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/QScan")
                             put(MediaStore.Images.Media.IS_PENDING, 1)
                         }
                         val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
@@ -59,10 +59,10 @@ object CodeImageExporter {
                             throw t
                         }
                     } else {
-                        // API 26-28: save to app-scoped Pictures/Spectra without legacy storage permissions.
+                        // API 26-28: save to app-scoped Pictures/QScan without legacy storage permissions.
                         val dir = File(
                             context.getExternalFilesDir(Environment.DIRECTORY_PICTURES) ?: context.filesDir,
-                            "Spectra",
+                            "QScan",
                         ).apply { mkdirs() }
                         val outFile = File(dir, fileName)
                         FileOutputStream(outFile).use { stream ->
@@ -137,7 +137,7 @@ object CodeImageExporter {
             .trim('_')
             .take(24)
             .ifBlank { "code" }
-        return "spectra_${safeTitle}_${System.currentTimeMillis()}.png"
+        return "qscan_${safeTitle}_${System.currentTimeMillis()}.png"
     }
 
     private fun pruneOldCacheFiles(dir: File) {

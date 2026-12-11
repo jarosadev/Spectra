@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0C0D12"/>
+      <stop offset="55%" stop-color="#12141C"/>
+      <stop offset="100%" stop-color="#0A0B0F"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="17%" r="45%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="beamGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#34D399" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="50%" stop-color="#6EE7B7"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded squircle app icon container -->
+  <rect x="4" y="4" width="100" height="100" rx="26" fill="url(#bg)"/>
+  <rect x="4" y="4" width="100" height="100" rx="26" fill="url(#halo)"/>
+  <rect x="4.75" y="4.75" width="98.5" height="98.5" rx="25.25" fill="none" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1.5"/>
+
+  <!-- 4 viewfinder brackets -->
+  <g fill="none" stroke="#F8FAFC" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M24,38 L24,30 Q24,24 30,24 L38,24"/>
+    <path d="M70,24 L78,24 Q84,24 84,30 L84,38"/>
+    <path d="M24,70 L24,78 Q24,84 30,84 L38,84"/>
+    <path d="M70,84 L78,84 Q84,84 84,78 L84,70"/>
+  </g>
+
+  <!-- Top-Left QR Finder -->
+  <rect x="34" y="34" width="15" height="15" rx="3" fill="none" stroke="#F8FAFC" stroke-width="3"/>
+  <rect x="39" y="39" width="5" height="5" rx="1.2" fill="#F8FAFC"/>
+
+  <!-- Top-Right QR Finder -->
+  <rect x="59" y="34" width="15" height="15" rx="3" fill="none" stroke="#F8FAFC" stroke-width="3"/>
+  <rect x="64" y="39" width="5" height="5" rx="1.2" fill="#F8FAFC"/>
+
+  <!-- Bottom-Left QR Finder -->
+  <rect x="34" y="59" width="15" height="15" rx="3" fill="none" stroke="#F8FAFC" stroke-width="3"/>
+  <rect x="39" y="64" width="5" height="5" rx="1.2" fill="#F8FAFC"/>
+
+  <!-- Bottom-Right QR Data Modules + Emerald Dot -->
+  <rect x="58.5" y="58.5" width="6" height="6" rx="1.4" fill="#F8FAFC"/>
+  <rect x="68" y="58.5" width="6" height="6" rx="1.4" fill="#F8FAFC"/>
+  <rect x="58.5" y="68" width="6" height="6" rx="1.4" fill="#F8FAFC"/>
+  <circle cx="71" cy="71" r="3.4" fill="#10B981"/>
+
+  <!-- Emerald Scan Beam -->
+  <rect x="20" y="51.2" width="68" height="5.6" fill="url(#beamGlow)"/>
+  <line x1="22" y1="54" x2="86" y2="54" stroke="url(#beam)" stroke-width="2.8" stroke-linecap="round"/>
+</svg>

@@ -1,6 +1,8 @@
 <div align="center">
 
-# Spectra
+<img src="assets/qscan-icon.svg" alt="QScan Logo" width="88" height="88" />
+
+# QScan
 
 **100% offline, privacy-first native Android QR & Barcode Studio**
 built with Kotlin, Jetpack Compose, Material 3, CameraX, ML Kit, ZXing, and Haze Liquid Glass.
@@ -48,7 +50,7 @@ built with Kotlin, Jetpack Compose, Material 3, CameraX, ML Kit, ZXing, and Haze
 - **1D & 2D Barcode Formats**: QR Code, EAN-13, EAN-8, UPC-A, Code 128, PDF417, Data Matrix, and Aztec.
 - **Live Validation & GS1 Checksums**: real-time check digit verification and auto-completion for EAN-13, EAN-8, and UPC-A.
 - **Custom Colors with WCAG 2.1 Contrast Guard**: live scannability feedback (optimal, low-contrast, or inverted warning).
-- **One-Tap Export**: download crisp high-resolution PNGs to `Pictures/Spectra`, share via `FileProvider`, or pin to Favorites.
+- **One-Tap Export**: download crisp high-resolution PNGs to `Pictures/QScan`, share via `FileProvider`, or pin to Favorites.
 
 ### Context-Aware Actions & Local History
 - **Native Android Actions**: connect to Wi-Fi networks, save vCards, add Calendar events, open Maps, dial numbers, compose Email/SMS, or launch URLs.
@@ -65,7 +67,7 @@ built with Kotlin, Jetpack Compose, Material 3, CameraX, ML Kit, ZXing, and Haze
 
 ## Privacy First
 
-Spectra **does not declare `android.permission.INTERNET`**. Every camera frame, barcode decode, QR generation, and saved record stays exclusively on your device.
+QScan **does not declare `android.permission.INTERNET`**. Every camera frame, barcode decode, QR generation, and saved record stays exclusively on your device.
 
 ---
 

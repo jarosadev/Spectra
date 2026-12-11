@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Spectra</string>
+    <string name="app_name">QScan</string>
     <string name="app_tagline">Offline Liquid Glass QR &amp; Barcode Studio</string>
 
     <!-- Navigation Dock -->
@@ -84,7 +84,7 @@
 
     <!-- Phase 2: CameraX Scanner -->
     <string name="scanner_perm_title">Camera Access Needed</string>
-    <string name="scanner_perm_body">Spectra scans QR and barcodes 100% offline on your device. No camera frames ever leave your phone.</string>
+    <string name="scanner_perm_body">QScan scans QR and barcodes 100% offline on your device. No camera frames ever leave your phone.</string>
     <string name="scanner_perm_grant">Enable Camera</string>
     <string name="scanner_perm_settings">Open App Settings</string>
     <string name="scanner_gallery_action">Scan from Gallery</string>
@@ -146,7 +146,7 @@
     <string name="cd_copy_password">Copy password</string>
     <string name="details_password_copied">Wi-Fi password copied</string>
     <string name="details_deleted_notice">Deleted from history</string>
-    <string name="export_saved_gallery">PNG saved to Pictures/Spectra</string>
+    <string name="export_saved_gallery">PNG saved to Pictures/QScan</string>
     <string name="export_save_error">Could not save PNG image</string>
     <string name="export_share_title">Share Code PNG</string>
     <string name="export_share_error">Could not share PNG image</string>
@@ -227,7 +227,7 @@
     <string name="settings_batch_title">Default to batch mode</string>
     <string name="settings_batch_subtitle">Start scanner in continuous multi-code capture</string>
     <string name="settings_privacy_title">100% Offline &amp; Private</string>
-    <string name="settings_privacy_body">Spectra never connects to the internet. All scanning, generation, and history stay exclusively on your device.</string>
+    <string name="settings_privacy_body">QScan never connects to the internet. All scanning, generation, and history stay exclusively on your device.</string>
     <string name="settings_saved_count">%1$d codes stored locally</string>
     <string name="settings_cleared_notice">Local history cleared</string>
 

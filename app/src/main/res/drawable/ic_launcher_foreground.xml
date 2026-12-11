@@ -6,44 +6,107 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Prismatic outer diamond / crystal facet -->
+    <!-- 4 minimalist rounded viewfinder brackets (safe zone 28..80) -->
     <path
-        android:pathData="M54,22 L82,54 L54,86 L26,54 Z"
-        android:strokeWidth="2.4"
-        android:strokeColor="#D9FFFFFF">
+        android:pathData="M28,40 L28,33 Q28,28 33,28 L40,28"
+        android:strokeWidth="3.8"
+        android:strokeColor="#F8FAFC"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M68,28 L75,28 Q80,28 80,33 L80,40"
+        android:strokeWidth="3.8"
+        android:strokeColor="#F8FAFC"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M28,68 L28,75 Q28,80 33,80 L40,80"
+        android:strokeWidth="3.8"
+        android:strokeColor="#F8FAFC"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M68,80 L75,80 Q80,80 80,75 L80,68"
+        android:strokeWidth="3.8"
+        android:strokeColor="#F8FAFC"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- Top-Left QR Finder Pattern -->
+    <path
+        android:pathData="M38.5,36 L47.5,36 Q50,36 50,38.5 L50,47.5 Q50,50 47.5,50 L38.5,50 Q36,50 36,47.5 L36,38.5 Q36,36 38.5,36 Z"
+        android:strokeWidth="2.8"
+        android:strokeColor="#F8FAFC" />
+    <path
+        android:fillColor="#F8FAFC"
+        android:pathData="M41.5,40.5 L44.5,40.5 Q45.5,40.5 45.5,41.5 L45.5,44.5 Q45.5,45.5 44.5,45.5 L41.5,45.5 Q40.5,45.5 40.5,44.5 L40.5,41.5 Q40.5,40.5 41.5,40.5 Z" />
+
+    <!-- Top-Right QR Finder Pattern -->
+    <path
+        android:pathData="M60.5,36 L69.5,36 Q72,36 72,38.5 L72,47.5 Q72,50 69.5,50 L60.5,50 Q58,50 58,47.5 L58,38.5 Q58,36 60.5,36 Z"
+        android:strokeWidth="2.8"
+        android:strokeColor="#F8FAFC" />
+    <path
+        android:fillColor="#F8FAFC"
+        android:pathData="M63.5,40.5 L66.5,40.5 Q67.5,40.5 67.5,41.5 L67.5,44.5 Q67.5,45.5 66.5,45.5 L63.5,45.5 Q62.5,45.5 62.5,44.5 L62.5,41.5 Q62.5,40.5 63.5,40.5 Z" />
+
+    <!-- Bottom-Left QR Finder Pattern -->
+    <path
+        android:pathData="M38.5,58 L47.5,58 Q50,58 50,60.5 L50,69.5 Q50,72 47.5,72 L38.5,72 Q36,72 36,69.5 L36,60.5 Q36,58 38.5,58 Z"
+        android:strokeWidth="2.8"
+        android:strokeColor="#F8FAFC" />
+    <path
+        android:fillColor="#F8FAFC"
+        android:pathData="M41.5,62.5 L44.5,62.5 Q45.5,62.5 45.5,63.5 L45.5,66.5 Q45.5,67.5 44.5,67.5 L41.5,67.5 Q40.5,67.5 40.5,66.5 L40.5,63.5 Q40.5,62.5 41.5,62.5 Z" />
+
+    <!-- Bottom-Right QR Data Modules (clean matrix + signature emerald accent dot) -->
+    <path
+        android:fillColor="#F8FAFC"
+        android:pathData="M58.5,58 L62.5,58 Q63.5,58 63.5,59 L63.5,63 Q63.5,64 62.5,64 L58.5,64 Q57.5,64 57.5,63 L57.5,59 Q57.5,58 58.5,58 Z" />
+    <path
+        android:fillColor="#F8FAFC"
+        android:pathData="M67.5,58 L71.5,58 Q72.5,58 72.5,59 L72.5,63 Q72.5,64 71.5,64 L67.5,64 Q66.5,64 66.5,63 L66.5,59 Q66.5,58 67.5,58 Z" />
+    <path
+        android:fillColor="#F8FAFC"
+        android:pathData="M58.5,67 L62.5,67 Q63.5,67 63.5,68 L63.5,71.5 Q63.5,72.5 62.5,72.5 L58.5,72.5 Q57.5,72.5 57.5,71.5 L57.5,68 Q57.5,67 58.5,67 Z" />
+    <path
+        android:fillColor="#10B981"
+        android:pathData="M69.5,69.5m-3.2,0a3.2,3.2 0,1 1,6.4 0a3.2,3.2 0,1 1,-6.4 0" />
+
+    <!-- Soft emerald glow strip behind scan beam -->
+    <path
+        android:fillAlpha="0.35"
+        android:pathData="M24,51.5 L84,51.5 L84,56.5 L24,56.5 Z">
         <aapt:attr name="android:fillColor">
             <gradient
-                android:endX="82"
-                android:endY="86"
-                android:startX="26"
-                android:startY="22"
+                android:endX="84"
+                android:endY="54"
+                android:startX="24"
+                android:startY="54"
                 android:type="linear">
-                <item android:color="#8834D399" android:offset="0.0" />
-                <item android:color="#6638BDF8" android:offset="0.5" />
-                <item android:color="#88A78BFA" android:offset="1.0" />
+                <item android:color="#0010B981" android:offset="0.0" />
+                <item android:color="#FF34D399" android:offset="0.5" />
+                <item android:color="#0010B981" android:offset="1.0" />
             </gradient>
         </aapt:attr>
     </path>
 
-    <!-- Inner specular facet highlight -->
+    <!-- Crisp Emerald Scanner Beam -->
     <path
-        android:fillColor="#40FFFFFF"
-        android:pathData="M54,24 L68,54 L54,54 L40,54 Z" />
-
-    <!-- Barcode & prism stripes inside crystal -->
-    <path
-        android:fillColor="#F8FAFC"
-        android:pathData="M41,45h3.5v18h-3.5z" />
-    <path
-        android:fillColor="#F8FAFC"
-        android:pathData="M47,42h2.2v24h-2.2z" />
-    <path
-        android:fillColor="#F8FAFC"
-        android:pathData="M51.8,40h4.4v28h-4.4z" />
-    <path
-        android:fillColor="#F8FAFC"
-        android:pathData="M58.8,42h2.2v24h-2.2z" />
-    <path
-        android:fillColor="#F8FAFC"
-        android:pathData="M63.5,45h3.5v18h-3.5z" />
+        android:pathData="M26,54 L82,54"
+        android:strokeWidth="2.8"
+        android:strokeLineCap="round">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:endX="82"
+                android:endY="54"
+                android:startX="26"
+                android:startY="54"
+                android:type="linear">
+                <item android:color="#10B981" android:offset="0.0" />
+                <item android:color="#6EE7B7" android:offset="0.5" />
+                <item android:color="#10B981" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
 </vector>
